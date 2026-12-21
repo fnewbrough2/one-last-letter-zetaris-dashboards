@@ -625,43 +625,20 @@ class LedgerSessionManager:
             r_n = f_n.result() if f_n is not None else None
 
         if not r_s["ok"] and not r_g["ok"]:
-            return {
-                "ok": False,
-                "live": False,
-                "mode": "live",
-                "provenance_badge": "LIVE ZETARIS · UNREACHABLE",
-                "as_of": now_iso,
-                "error": r_s["error"] or r_g["error"] or "Zetaris unreachable",
-                "cache_wiped_on_switch": wiped,
-                "cache_wipe_count": self.cache_wipe_count,
-                "persona": PERSONAS[norm_role],
-                "policy": ROLE_POLICY_SUMMARY[norm_role],
-                "column_policy": col_policy,
-                "total_rows": 0,
-                "region_count": 0,
-                "groups": [],
-                "visible_cols": visible_cols,
-                "hidden_cols": hidden_cols,
-                "total_schema_cols": len(ALL_MANIFEST_COLS),
-                "rows": [],
-                "raw_probe": {
-                    "table": RAW_BEHAVIOUR_TABLE,
-                    "allowed": False,
-                    "http": r_r["http"],
-                    "raw_rows": None,
-                    "status_label": f"HTTP {r_r['http']}",
-                    "error": r_r["error"],
-                    "sql": sql_raw,
-                },
-                "nice_naughty": compute_nice_naughty_summary(
-                    [], role=norm_role, policy_permitted=False, as_of=now_iso
-                ),
-                "nice_naughty_trend": build_nice_naughty_trend(norm_role),
-                "naughty_nice_trend": build_nice_naughty_trend(norm_role),
-                "audit": r_a,
-                "sql": {"manifest": sql_sample, "groups": sql_groups, "raw_probe": sql_raw},
-                "latency_ms": r_s["latency_ms"],
-            }
+            err_msg = r_s["error"] or r_g["error"] or "Zetaris unreachable"
+            fallback = self.get_ledger_payload(source="rehearsal", role=norm_role)
+            fallback["live"] = False
+            fallback["live_requested"] = True
+            fallback["live_unavailable"] = True
+            fallback["mode"] = "rehearsal"
+            fallback["provenance_badge"] = "REHEARSAL · LIVE UNAVAILABLE"
+            fallback["zetaris_url"] = self.client.base_url
+            fallback["error"] = err_msg
+            fallback["live_notice"] = (
+                f"Live Zetaris ({self.client.base_url}) unavailable: {err_msg}. "
+                "Showing Rehearsal Preview — configure stack/.env and start Zetaris to run live governed queries."
+            )
+            return fallback
 
         groups = [
             {"sector_group": str(g.get("sector_group") or ""), "households": int(float(g.get("households") or 0))}

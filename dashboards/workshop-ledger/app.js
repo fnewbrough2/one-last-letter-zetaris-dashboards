@@ -76,6 +76,19 @@
     const badge = $("provenanceBadge");
     badge.textContent = payload.provenance_badge || (payload.live ? "LIVE ZETARIS" : "REHEARSAL · ILLUSTRATIVE");
     badge.className = "pill " + (payload.live ? "pill-live" : "pill-amber");
+    const banner = $("liveNoticeBanner");
+    if (banner) {
+      const msg = payload.live_notice || "";
+      if (msg && !payload.live) {
+        $("liveNoticeMsg").textContent = msg;
+        if (payload.zetaris_url && $("linkZetarisUi")) {
+          $("linkZetarisUi").href = payload.zetaris_url;
+        }
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
   }
 
   // ---------------- SCENE 04: WORKSHOP ----------------
@@ -631,6 +644,20 @@
     setHeaderForView();
     state.view === "workshop" ? loadWorkshop() : loadLedger(state.role);
   });
+  if ($("btnRetryLive")) {
+    $("btnRetryLive").addEventListener("click", () => {
+      state.source = "live";
+      setHeaderForView();
+      state.view === "workshop" ? loadWorkshop() : loadLedger(state.role);
+    });
+  }
+  if ($("btnBackRehearsal")) {
+    $("btnBackRehearsal").addEventListener("click", () => {
+      state.source = "rehearsal";
+      setHeaderForView();
+      state.view === "workshop" ? loadWorkshop() : loadLedger(state.role);
+    });
+  }
   document.querySelectorAll(".role-card, .role-btn").forEach((el) => {
     el.addEventListener("click", () => loadLedger(el.dataset.role));
   });

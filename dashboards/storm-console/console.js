@@ -1408,15 +1408,134 @@
     evaluateTelemetry: evaluateTelemetry,
   };
 
-  // Boot mode: ?mode=capture waits for Playwright setTime(t), otherwise runs live animated loop
+  function serverPayloadToState(payload, tSec) {
+    const m = (payload && payload.metrics) || {};
+    return {
+      t: tSec,
+      wake: Number(payload.wake ?? 1),
+      surge: Number(payload.surge ?? 0.5),
+      windKts: Number(m.crosswind_kts ?? 28),
+      pressureHpa: Number(m.barometric_hpa ?? 1004),
+      pressureRate: Number(m.barometric_rate_hpa_hr ?? -1.8),
+      visM: Number(m.visibility_m ?? 4200),
+      icingTempC: Number(m.icing_temp_c ?? -4),
+      icingIndex: Number(m.icing_index ?? 0.14),
+      icingLabel: m.icing_label || "TRACE",
+      liftMarginPct: Number(m.lift_margin_pct ?? 92),
+      bankDeg: Number(m.bank_deg ?? 0),
+      pitchDeg: Number(m.pitch_deg ?? 0),
+      sev: Number(m.severity_level ?? 2),
+      sevLabel: m.severity_label || "MODERATE",
+      offset: Number(payload.offset ?? 482910),
+      evtRate: Number(payload.events_per_sec ?? 420),
+      latencyMs: Number(payload.latency_ms ?? 128),
+      sectors: Array.isArray(payload.sectors) && payload.sectors.length === 3
+        ? payload.sectors
+        : evaluateTelemetry(tSec).sectors,
+    };
+  }
+
+  function renderState(s) {
+    renderAmbient(s.t);
+    renderOpticalTube(tubeLeftCtx, s.t, s.surge, "left");
+    renderOpticalTube(tubeRightCtx, s.t, s.surge, "right");
+    renderHeroCompass(s);
+    renderBarometer(s);
+    renderIcingDial(s);
+    renderVisDial(s);
+    renderGyro(s);
+    renderLiftDial(s);
+    renderOscilloscope(s);
+    updateDomAndPipes(s);
+  }
+
+  // Boot mode: ?mode=capture waits for Playwright setTime(t), otherwise runs interactive loop
   const params = new URLSearchParams(window.location.search);
+  const stormState = {
+    source: (params.get("source") || "rehearsal").toLowerCase() === "live" ? "live" : "rehearsal",
+    livePayload: null,
+    pollTimer: null,
+  };
+
+  const btnReh = document.getElementById("btnStormRehearsal");
+  const btnLive = document.getElementById("btnStormLive");
+  const lampLabel = document.getElementById("lamp-kafka-label");
+  const noticeEl = document.getElementById("stormLiveNotice");
+  const noticeMsg = document.getElementById("stormLiveNoticeMsg");
+  const btnRetry = document.getElementById("btnStormRetry");
+  const btnBackReh = document.getElementById("btnStormBackRehearsal");
+
+  function syncSourceButtons(isLiveBacked, noticeText) {
+    if (btnReh) btnReh.classList.toggle("active", stormState.source === "rehearsal");
+    if (btnLive) btnLive.classList.toggle("active", stormState.source === "live");
+    if (lampLabel) {
+      lampLabel.textContent = isLiveBacked ? "KAFKA LIVE" : "REHEARSAL";
+    }
+    if (noticeEl && noticeMsg) {
+      if (stormState.source === "live" && noticeText && !isLiveBacked) {
+        noticeMsg.textContent = noticeText;
+        noticeEl.classList.remove("hidden");
+      } else {
+        noticeEl.classList.add("hidden");
+      }
+    }
+  }
+
+  async function pollLiveTelemetry() {
+    if (stormState.source !== "live") return;
+    try {
+      const resp = await fetch("/api/telemetry?source=live", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      if (stormState.source !== "live") return;
+      if (data && data.live) {
+        stormState.livePayload = data;
+        syncSourceButtons(true, "");
+      } else {
+        stormState.livePayload = null;
+        syncSourceButtons(false, (data && data.live_notice) || "Live Zetaris/Kafka unavailable — running Rehearsal Preview.");
+      }
+    } catch (err) {
+      if (stormState.source !== "live") return;
+      stormState.livePayload = null;
+      syncSourceButtons(false, "Live telemetry probe failed (" + String(err) + ") — running Rehearsal Preview.");
+    }
+  }
+
+  function setStormSource(nextSrc) {
+    stormState.source = nextSrc === "live" ? "live" : "rehearsal";
+    stormState.livePayload = null;
+    if (stormState.pollTimer) {
+      clearInterval(stormState.pollTimer);
+      stormState.pollTimer = null;
+    }
+    if (stormState.source === "live") {
+      syncSourceButtons(false, "");
+      pollLiveTelemetry();
+      stormState.pollTimer = setInterval(pollLiveTelemetry, 1500);
+    } else {
+      syncSourceButtons(false, "");
+    }
+  }
+
+  if (btnReh) btnReh.addEventListener("click", () => setStormSource("rehearsal"));
+  if (btnLive) btnLive.addEventListener("click", () => setStormSource("live"));
+  if (btnRetry) btnRetry.addEventListener("click", () => pollLiveTelemetry());
+  if (btnBackReh) btnBackReh.addEventListener("click", () => setStormSource("rehearsal"));
+
   if (params.get("mode") === "capture") {
+    if (btnReh && btnReh.parentElement) btnReh.parentElement.style.display = "none";
     renderFrameAtTime(0);
   } else {
+    setStormSource(stormState.source);
     const start = performance.now();
     function loop(now) {
       const elapsed = ((now - start) / 1000) % 6.0;
-      renderFrameAtTime(elapsed);
+      if (stormState.source === "live" && stormState.livePayload && stormState.livePayload.live) {
+        renderState(serverPayloadToState(stormState.livePayload, elapsed));
+      } else {
+        renderFrameAtTime(elapsed);
+      }
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

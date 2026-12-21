@@ -156,11 +156,61 @@
     const primaryLines = g.arcs.filter(a => a.kind === 'primary').map(a => ({ coords: [a.from, a.to], name: a.label }));
     const rerouteLines = g.arcs.filter(a => a.kind === 'reroute').map(a => ({ coords: [a.from, a.to], name: a.label }));
 
+    // Build smooth great-circle geodesic polylines hugging the 3D Earth surface
+    // (avoids echarts-gl default Bezier arcs shooting off into outer space on long routes).
+    function greatCircleCoords(from, to, maxAlt, steps) {
+      const toRad = Math.PI / 180;
+      const toDeg = 180 / Math.PI;
+      const lon1 = Number(from[0]) * toRad, lat1 = Number(from[1]) * toRad;
+      const lon2 = Number(to[0]) * toRad, lat2 = Number(to[1]) * toRad;
+      const x1 = Math.cos(lat1) * Math.cos(lon1), y1 = Math.cos(lat1) * Math.sin(lon1), z1 = Math.sin(lat1);
+      const x2 = Math.cos(lat2) * Math.cos(lon2), y2 = Math.cos(lat2) * Math.sin(lon2), z2 = Math.sin(lat2);
+      const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+      const omega = Math.acos(dot);
+      const pts = [];
+      const n = steps || 36;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        let x, y, z;
+        if (omega < 1e-4) {
+          x = x1; y = y1; z = z1;
+        } else {
+          const sinO = Math.sin(omega);
+          const a = Math.sin((1 - t) * omega) / sinO;
+          const b = Math.sin(t * omega) / sinO;
+          x = a * x1 + b * x2;
+          y = a * y1 + b * y2;
+          z = a * z1 + b * z2;
+        }
+        const lat = Math.atan2(z, Math.sqrt(x * x + y * y)) * toDeg;
+        const lon = Math.atan2(y, x) * toDeg;
+        const alt = Math.sin(Math.PI * t) * (maxAlt || 1.0);
+        pts.push([+lon.toFixed(3), +lat.toFixed(3), +alt.toFixed(2)]);
+      }
+      return pts;
+    }
+
+    const primaryLines3D = g.arcs.filter(a => a.kind === 'primary').map(a => ({
+      coords: greatCircleCoords(a.from, a.to, 0.75, 44),
+      name: a.label
+    }));
+    const rerouteLines3D = g.arcs.filter(a => a.kind === 'reroute').map(a => ({
+      coords: greatCircleCoords(a.from, a.to, 1.0, 44),
+      name: a.label
+    }));
+
+    // In echarts-gl globe coordinateSystem, value[2] is altitude in globeRadius units.
+    // Keep beacons pinned right on the Earth's surface (altitude ~0.8), and derive
+    // symbolSize from meta.recipients instead of altitude.
     const normalPts = g.beacons.filter(b => b.status !== 'BLIZZARD').map(b => ({
-      name: b.name, value: [b.lon, b.lat, Math.max(10, Math.log10(Math.max(1000, b.recipients || 500000)) * 4)], meta: b
+      name: b.name,
+      value: [b.lon, b.lat, 0.12],
+      meta: b
     }));
     const stormPts = g.beacons.filter(b => b.status === 'BLIZZARD').map(b => ({
-      name: b.name, value: [b.lon, b.lat, 38], meta: b
+      name: b.name,
+      value: [b.lon, b.lat, 0.12],
+      meta: b
     }));
 
     if (mode === '3d') {
@@ -179,42 +229,61 @@
           },
           globe: {
             baseTexture: '/lib/world-earth-dark.png',
+            globeRadius: 90,
+            globeOuterRadius: 96,
             shading: 'color',
             environment: 'none',
-            atmosphere: { show: true, offset: 5, color: '#38BDF8', glowPower: 6, innerGlowPower: 2 },
+            atmosphere: { show: true, offset: 4, color: '#38BDF8', glowPower: 5, innerGlowPower: 1.8 },
             viewControl: {
-              autoRotate: true, autoRotateSpeed: 3.2, autoRotateAfterStill: 4,
-              distance: isNav ? 115 : 162,
-              targetCoord: isNav ? [6, 55] : [14, 46]
+              autoRotate: true, autoRotateSpeed: 2.6, autoRotateAfterStill: 4,
+              distance: isNav ? 132 : 178,
+              minDistance: 95,
+              maxDistance: 280,
+              targetCoord: isNav ? [-4, 58] : [12, 34]
             }
           },
           series: [
             {
               name: 'Primary Sleigh Route', type: 'lines3D', coordinateSystem: 'globe',
-              effect: { show: true, trailWidth: 3.2, trailLength: 0.42, trailOpacity: 0.95, constantSpeed: 18 },
+              polyline: true,
+              effect: { show: true, trailWidth: 3.0, trailLength: 0.32, trailOpacity: 0.95, constantSpeed: 16 },
               blendMode: 'lighter',
-              lineStyle: { width: 1.6, color: '#F5C542', opacity: 0.55 },
-              data: primaryLines
+              lineStyle: { width: 1.8, color: '#F5C542', opacity: 0.65 },
+              data: primaryLines3D
             },
             {
               name: 'ALT-B Bypass Route', type: 'lines3D', coordinateSystem: 'globe',
-              effect: { show: true, trailWidth: 4.0, trailLength: 0.5, trailOpacity: 1, constantSpeed: 24 },
+              polyline: true,
+              effect: { show: true, trailWidth: 3.8, trailLength: 0.42, trailOpacity: 1, constantSpeed: 22 },
               blendMode: 'lighter',
-              lineStyle: { width: 2.4, color: '#38BDF8', opacity: 0.9 },
-              data: rerouteLines
+              lineStyle: { width: 2.5, color: '#38BDF8', opacity: 0.95 },
+              data: rerouteLines3D
             },
             {
               name: 'Delivery Sectors', type: 'scatter3D', coordinateSystem: 'globe',
-              symbolSize: function (v) { return Math.max(9, Math.min(20, v[2] * 0.55)); },
-              itemStyle: { color: '#38BDF8', opacity: 0.92 },
-              label: { show: true, formatter: function (p) { return (p.data.meta && p.data.meta.id) || ''; }, textStyle: { color: '#E2E8F0', fontSize: 10, backgroundColor: 'rgba(7,13,31,0.7)', padding: [2,4], borderRadius: 3 } },
+              symbolSize: function (_v, params) {
+                const rec = (params && params.data && params.data.meta && params.data.meta.recipients) || 500000;
+                return Math.max(8, Math.min(14, Math.log10(Math.max(1000, rec)) * 1.45));
+              },
+              itemStyle: { color: '#38BDF8', opacity: 0.95, borderWidth: 1, borderColor: '#E0F2FE' },
+              label: {
+                show: true,
+                distance: 3,
+                formatter: function (p) { return (p.data.meta && p.data.meta.id) || ''; },
+                textStyle: { color: '#E2E8F0', fontSize: 10, backgroundColor: 'rgba(7,13,31,0.78)', padding: [2,4], borderRadius: 3 }
+              },
               data: normalPts
             },
             {
               name: 'Blizzard Alert Corridor', type: 'scatter3D', coordinateSystem: 'globe',
-              symbolSize: 20,
-              itemStyle: { color: '#EF4444', opacity: 1 },
-              label: { show: true, formatter: function (p) { return (p.data.meta && p.data.meta.id) || ''; }, textStyle: { color: '#FCA5A5', fontSize: 11, fontWeight: 'bold', backgroundColor: 'rgba(68,16,26,0.88)', padding: [2,5], borderRadius: 4 } },
+              symbolSize: 15,
+              itemStyle: { color: '#EF4444', opacity: 1, borderWidth: 1.5, borderColor: '#FEE2E2' },
+              label: {
+                show: true,
+                distance: 3,
+                formatter: function (p) { return (p.data.meta && p.data.meta.id) || ''; },
+                textStyle: { color: '#FCA5A5', fontSize: 10.5, fontWeight: 'bold', backgroundColor: 'rgba(68,16,26,0.9)', padding: [2,5], borderRadius: 4 }
+              },
               data: stormPts
             }
           ]
@@ -377,7 +446,7 @@
       $('blizzardPill').textContent = 'CORRIDOR NOMINAL';
       $('blizzardPill').className = 'pill pill-emerald';
     }
-    $('lastSync').textContent = 'Live Zetaris sync · ' + new Date().toLocaleTimeString('en-US', { hour12: true });
+    $('lastSync').textContent = (data.mode === 'live' ? 'Live Zetaris sync · ' : 'Rehearsal preview · ') + new Date().toLocaleTimeString('en-US', { hour12: true });
 
     $('kpiRecipients').textContent = fmtCompact(isNav ? k.visible_recipients : k.global_recipients);
     $('kpiRecipientsSub').textContent = isNav
@@ -597,8 +666,11 @@
       try {
         const r = await apiPost('/api/blizzard/fire', {});
         if (r.ok) {
-          state.lastBlizzardDelta = { wx: r.weather_delta, tel: r.sleigh_delta };
-          showToast('Blizzard live! +' + r.weather_delta + ' alerts, +' + r.sleigh_delta + ' telemetry · ALT-B engaged (' + r.usl_latency_ms + ' ms)');
+          const dwx = r.weather_delta ?? 3;
+          const dtel = r.sleigh_delta ?? 600;
+          const dlat = r.usl_latency_ms ?? 42;
+          state.lastBlizzardDelta = { wx: dwx, tel: dtel };
+          showToast('Blizzard active! +' + dwx + ' alerts, +' + dtel + ' telemetry · ALT-B engaged (' + dlat + ' ms)');
           await loadOverview();
         } else {
           showToast('Blizzard error: ' + (r.error || 'unknown'));

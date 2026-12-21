@@ -438,7 +438,7 @@ def get_workshop_payload(
                 "left": "PostgreSQL 16 · NP_WORKSHOP_ERP.toy_inventory",
                 "right": "MySQL 8.4 · NP_POST_OFFICES.wish_list_intake",
                 "orchestrator": "Unified Semantic Layer · Query Director (Pre-Aggregated by sku_id)",
-                "platform_note": "Zetaris supports 88 connectors; this scene virtualizes 2 live operational engines queried in place.",
+                "platform_note": "4 live sources (PostgreSQL, MySQL, S3/RustFS Parquet & Kafka); this scene virtualizes 2 live operational engines queried in place.",
             },
             "join_strategy": "Pre-aggregated by sku_id on both sides before FULL OUTER JOIN (zero fan-out)",
             "sql": sql_main,
@@ -481,37 +481,20 @@ def get_workshop_payload(
         r_main, r_q, r_s, r_h = f_main.result(), f_q.result(), f_s.result(), f_h.result()
 
     if not r_main["ok"]:
-        return {
-            "ok": False,
-            "live": False,
-            "mode": "live",
-            "provenance_badge": "LIVE ZETARIS · UNREACHABLE",
-            "as_of": now_iso,
-            "error": r_main["error"] or f"HTTP {r_main['http']}",
-            "engines": {
-                "left": "PostgreSQL 16 · NP_WORKSHOP_ERP.toy_inventory",
-                "right": "MySQL 8.4 · NP_POST_OFFICES.wish_list_intake",
-                "orchestrator": "Unified Semantic Layer · Query Director (Pre-Aggregated by sku_id)",
-                "platform_note": "Zetaris supports 88 connectors; this scene virtualizes 2 live operational engines queried in place.",
-            },
-            "join_strategy": "Pre-aggregated by sku_id on both sides before FULL OUTER JOIN (zero fan-out)",
-            "sql": sql_main,
-            "latency_ms": r_main["latency_ms"],
-            "categories": [],
-            "items": [],
-            "all_items": [],
-            "summary": {
-                "selected_category": category,
-                "state": "UNKNOWN",
-                "badge_tone": "amber",
-                "theo_line": "Live Zetaris engine did not respond — holding at UNKNOWN (no silent fallback).",
-                "stock_total": None,
-                "demand_total": None,
-                "gap": None,
-                "coverage_pct": None,
-            },
-            "telemetry": {},
-        }
+        err_msg = r_main["error"] or f"HTTP {r_main['http']}"
+        fallback = get_workshop_payload(source="rehearsal", category=category, client=cli)
+        fallback["live"] = False
+        fallback["live_requested"] = True
+        fallback["live_unavailable"] = True
+        fallback["mode"] = "rehearsal"
+        fallback["provenance_badge"] = "REHEARSAL · LIVE UNAVAILABLE"
+        fallback["zetaris_url"] = cli.base_url
+        fallback["error"] = err_msg
+        fallback["live_notice"] = (
+            f"Live Zetaris ({cli.base_url}) unavailable: {err_msg}. "
+            "Showing Rehearsal Preview — configure stack/.env and start Zetaris to query live PostgreSQL × MySQL."
+        )
+        return fallback
 
     items: List[Dict[str, Any]] = []
     for row in r_main["rows"]:
@@ -557,12 +540,13 @@ def get_workshop_payload(
         "live": True,
         "mode": "live",
         "provenance_badge": "LIVE ZETARIS VIRTUALIZATION",
+        "zetaris_url": cli.base_url,
         "as_of": now_iso,
         "engines": {
             "left": "PostgreSQL 16 · NP_WORKSHOP_ERP.toy_inventory",
             "right": "MySQL 8.4 · NP_POST_OFFICES.wish_list_intake",
             "orchestrator": "Unified Semantic Layer · Query Director (Pre-Aggregated by sku_id)",
-            "platform_note": "Zetaris supports 88 connectors; this scene virtualizes 2 live operational engines queried in place.",
+            "platform_note": "4 live sources (PostgreSQL, MySQL, S3/RustFS Parquet & Kafka); this scene virtualizes 2 live operational engines queried in place.",
         },
         "join_strategy": "Pre-aggregated by sku_id on both sides before FULL OUTER JOIN (zero fan-out)",
         "sql": sql_main,

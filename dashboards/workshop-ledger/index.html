@@ -75,6 +75,18 @@
       </div>
     </nav>
 
+    <div id="liveNoticeBanner" class="live-notice-banner hidden" role="status" aria-live="polite">
+      <div class="live-notice-text">
+        <span class="live-notice-dot" aria-hidden="true"></span>
+        <span id="liveNoticeMsg"></span>
+      </div>
+      <div class="live-notice-actions">
+        <button id="btnRetryLive" class="ctrl-btn" type="button">Retry Live</button>
+        <button id="btnBackRehearsal" class="ctrl-btn" type="button">Switch to Rehearsal</button>
+        <a id="linkZetarisUi" class="ctrl-btn" href="http://localhost:3000" target="_blank" rel="noopener">Zetaris UI ↗</a>
+      </div>
+    </div>
+
     <!-- SCENE 04: THE PEPPERMINT WORKSHOP GAUGE -->
     <main id="viewWorkshop" class="stage-grid workshop-grid">
       <section class="panel hero-panel">
@@ -173,7 +185,7 @@
         <section class="panel architecture-plaque">
           <div class="panel-kicker">UNIFIED SEMANTIC LAYER · QUERY DIRECTOR</div>
           <div class="arch-note">
-            <strong>Queried in place with push down to sources:</strong> PostgreSQL 16 (<code>NP_WORKSHOP_ERP</code>) and MySQL 8.4 (<code>NP_POST_OFFICES</code>) are pre-aggregated by <code>sku_id</code> at source before joining. Zetaris supports <strong>88 connectors</strong> across the enterprise; this scene queries 2 live engines in place.
+            <strong>Queried in place with push down to sources:</strong> PostgreSQL 16 (<code>NP_WORKSHOP_ERP</code>) and MySQL 8.4 (<code>NP_POST_OFFICES</code>) are pre-aggregated by <code>sku_id</code> at source before joining. Part of this demo's <strong>4 live sources</strong> (PostgreSQL, MySQL, S3/RustFS Parquet &amp; Kafka); this scene queries 2 live operational engines in place.
           </div>
         </section>
       </aside>

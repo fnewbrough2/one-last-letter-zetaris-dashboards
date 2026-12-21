@@ -97,6 +97,7 @@ def main() -> int:
         ("Master Observatory BG WebP", f"http://127.0.0.1:{MASTER_PORT}/assets/observatory_bg.webp"),
         ("Master Mrs. Claus WebP", f"http://127.0.0.1:{MASTER_PORT}/assets/mrs_claus.webp"),
         ("Master Dana WebP", f"http://127.0.0.1:{MASTER_PORT}/assets/dana.webp"),
+        ("Master Zetaris Explorer WebP", f"http://127.0.0.1:{MASTER_PORT}/assets/zetaris-explorer.webp"),
         ("Globe Polar v3 Earth Texture", f"http://127.0.0.1:{GLOBE_PORT}/public/earth/observatory_gold_polar_v3.webp"),
     ]
     for label, url in asset_checks:
@@ -108,10 +109,10 @@ def main() -> int:
         check(f"ASSET {label}", _run_asset)
 
     json_checks = [
-        ("Master /health", f"http://127.0.0.1:{MASTER_PORT}/health", lambda d: d.get("ok") is True and d.get("platform_connectors") == 88),
-        ("Master /api/status", f"http://127.0.0.1:{MASTER_PORT}/api/status", lambda d: d.get("ok") is True and d.get("kpis", {}).get("platform_connectors") == 88),
+        ("Master /health", f"http://127.0.0.1:{MASTER_PORT}/health", lambda d: d.get("ok") is True and d.get("governed_personas") == 3),
+        ("Master /api/status", f"http://127.0.0.1:{MASTER_PORT}/api/status", lambda d: d.get("ok") is True and d.get("kpis", {}).get("live_sources") == 4),
         ("Master /api/sql-examples", f"http://127.0.0.1:{MASTER_PORT}/api/sql-examples", lambda d: d.get("ok") is True and len(d.get("examples", [])) >= 4),
-        ("Command Centre /api/health", f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/health", lambda d: d.get("ok") is True and d.get("platform_connectors") == 88),
+        ("Command Centre /api/health", f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/health", lambda d: d.get("ok") is True and d.get("live_sources") == 4),
         ("Command Centre /api/overview", f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/overview?persona=santa", lambda d: "kpis" in d and "regions" in d),
         ("Command Centre /api/governance (nav_elf)", f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/governance?persona=nav_elf", lambda d: d.get("col_count") == 12),
         ("Command Centre /api/audit", f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/audit", lambda d: d.get("ok") is True),

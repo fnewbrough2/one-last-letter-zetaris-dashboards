@@ -30,7 +30,7 @@
         if ($("kpiDeliveries")) $("kpiDeliveries").textContent = data.kpis.global_deliveries;
         if ($("kpiRegions")) $("kpiRegions").textContent = String(data.kpis.global_regions);
         if ($("kpiSources")) $("kpiSources").textContent = String(data.kpis.live_sources);
-        if ($("kpiConnectors")) $("kpiConnectors").textContent = String(data.kpis.platform_connectors);
+        if ($("kpiPersonas")) $("kpiPersonas").textContent = String(data.kpis.governed_personas || 3);
       }
 
       // Dynamic links & badges

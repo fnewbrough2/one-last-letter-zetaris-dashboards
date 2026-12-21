@@ -114,7 +114,12 @@ def load_config(root_dir: Optional[Path] = None) -> Dict[str, str]:
     explicit = os.environ.get("NP_ENV_FILE", "").strip()
     if explicit:
         candidates.append(Path(explicit))
-    candidates.extend([base.parent.parent / ".env", base.parent / ".env", base / ".env"])
+    candidates.extend([
+        base.parent.parent / "stack" / ".env",
+        base.parent.parent / ".env",
+        base.parent / ".env",
+        base / ".env",
+    ])
 
     merged: Dict[str, str] = {}
     for cand in candidates:
@@ -205,6 +210,24 @@ class ZetarisReadOnlyClient:
         except Exception as exc:
             return 0, f"error: {exc}"
 
+    def reload_config(self) -> None:
+        fresh = load_config()
+        self.env = fresh
+        self.base_url = fresh.get("ZETARIS_URL", DEFAULT_ZETARIS_URL).rstrip("/")
+        self._secrets = [
+            v
+            for k, v in self.env.items()
+            if any(tok in k.upper() for tok in ("PASS", "SECRET", "TOKEN", "ACCESS_KEY"))
+            and v
+            and v != "REPLACE_ME"
+            and len(v) > 3
+        ]
+
+    @staticmethod
+    def _is_valid_cred(val: Optional[str]) -> bool:
+        v = (val or "").strip()
+        return bool(v) and v.upper() != "REPLACE_ME" and "YOUR_" not in v.upper()
+
     def ensure_login(
         self,
         persona: str,
@@ -223,8 +246,12 @@ class ZetarisReadOnlyClient:
 
         email = self.env.get(spec["email_key"], "").strip()
         password = self.env.get(spec["pass_key"], "").strip()
-        if not email or not password:
-            return False, f"Credentials not configured for {spec['role']}", None, None
+        if not self._is_valid_cred(email) or not self._is_valid_cred(password):
+            self.reload_config()
+            email = self.env.get(spec["email_key"], "").strip()
+            password = self.env.get(spec["pass_key"], "").strip()
+        if not self._is_valid_cred(email) or not self._is_valid_cred(password):
+            return False, f"Credentials not configured for {spec['role']} in stack/.env (run python3 stack/init_env.py)", None, None
 
         code, body = self._http(
             "/api/auth/login",

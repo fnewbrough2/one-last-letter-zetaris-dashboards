@@ -132,8 +132,8 @@ def build_status() -> Dict[str, Any]:
         "kpis": {
             "global_deliveries": "2.1B",
             "global_regions": 12,
-            "live_sources": 5,
-            "platform_connectors": 88,
+            "live_sources": 4,
+            "governed_personas": 3,
         },
         "services": services,
     }
@@ -256,7 +256,7 @@ class MasterHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "service": "North Pole Master Dashboard",
                 "port": MASTER_PORT,
-                "platform_connectors": 88,
+                "governed_personas": 3,
                 "sources": 5,
                 "zetaris_url": ZETARIS_URL,
             })

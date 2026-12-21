@@ -1020,7 +1020,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "master_url": f"http://localhost:{MASTER_PORT}",
                     "zetaris_url": BASE,
                     "sources": 5,
-                    "platform_connectors": 88,
+                    "live_sources": 4,
                     "personas": [PERSONAS[k] for k in ("santa", "mrs_claus", "nav_elf")],
                     "elves": list(ELF_CATALOG.values()),
                 })

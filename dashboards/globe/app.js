@@ -1685,7 +1685,7 @@ function renderDeliveryCompleteUI(data, tSec) {
       : '-- ms';
   }
   if (elGovR2K) elGovR2K.textContent = 'PLATFORM';
-  if (elGovR2V) elGovR2V.textContent = scene12V3Mode ? '88 CONNECTORS AVAILABLE · QUERY IN PLACE' : '88 CONNECTORS AVAILABLE · QUERY IN PLACE';
+  if (elGovR2V) elGovR2V.textContent = scene12V3Mode ? '4 LIVE SOURCES · QUERY IN PLACE' : '4 LIVE SOURCES · QUERY IN PLACE';
   if (elInv) elInv.textContent = scene12V3Mode
     ? 'Queried in place · 12/12 live regional rollups verified'
     : 'Queried in place · 12/12 live regional rollups verified';
@@ -2225,7 +2225,7 @@ function setBinnacleChrome(cfg) {
     ccenterPill.textContent = cfg.centerPill;
     ccenterPill.className = 's12v3-cpill ' + (cfg.centerPillCls || 'is-emerald');
   }
-  setTxt('s12v3-conduit-lat', cfg.centerLat || '88 CONNECTORS');
+  setTxt('s12v3-conduit-lat', cfg.centerLat || '4 LIVE SOURCES');
   setTxt('s12v3-conduit-payload', cfg.centerSub);
 
   const cdotR = document.getElementById('s12v3-cdot-right');
@@ -2719,7 +2719,7 @@ function stepG1Scene02V4Frame(tSec) {
   setTxt('ws-hero-label', 'REGISTERED RECIPIENTS');
   setTxt('ws-truth-badge', 'REGISTERED RECIPIENTS · NOT COMPLETED DELIVERIES');
   setTxt('ws-gov-row2-k', 'PLATFORM');
-  setTxt('ws-gov-row2-v', '88 CONNECTORS AVAILABLE · QUERY IN PLACE');
+  setTxt('ws-gov-row2-v', '4 LIVE SOURCES · QUERY IN PLACE');
   setTxt('ws-invariant-line', 'Queried in place · regions light only as live rollups return');
 
   // Bottom-left plaque repurposed cleanly as live SQL rollup progress
@@ -2749,7 +2749,7 @@ function stepG1Scene02V4Frame(tSec) {
     leftSub: '5,000 SECTORS · LIVE REGIONAL SUMMARIES',
     centerPill: `QUERY IN PLACE · ${litCount}/${total} ROLLUPS`,
     centerPillCls: 'is-emerald',
-    centerLat: '88 CONNECTORS',
+    centerLat: '4 LIVE SOURCES',
     centerSub: 'VIEW: north_pole_command_summary · PUSH DOWN TO SOURCES · READ-ONLY · ZERO HOUSEHOLD PII',
     rightDot: litCount >= total ? 'is-emerald' : 'is-gold',
     rightKicker: 'REGISTERED RECIPIENTS VERIFIED',
@@ -2884,7 +2884,7 @@ function stepAct2V3Frame(clipId, tSec) {
       leftSub: 'NORTH ATLANTIC · NA-0412 / 0413 / 0414',
       centerPill: 'QUERY IN PLACE · LIVE STREAM',
       centerPillCls: 'is-amber',
-      centerLat: '88 CONNECTORS',
+      centerLat: '4 LIVE SOURCES',
       centerSub: 'DATA VIRTUALIZATION · PUSH DOWN TO SOURCES · READ-ONLY · ZERO HOUSEHOLD PII',
       rightDot: 'is-crimson',
       rightKicker: 'SEV-5 STORM ALERT',
@@ -2924,7 +2924,7 @@ function stepAct2V3Frame(clipId, tSec) {
       <div class="obs-v3-kv">
         <div class="obs-v3-kv-row"><span class="obs-v3-k">LIVE JOIN</span><span class="obs-v3-v is-gold">Kafka Weather Stream + S3 Parquet Routes</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">EXECUTION</span><span class="obs-v3-v">Query Director · Query in Place</span></div>
-        <div class="obs-v3-kv-row"><span class="obs-v3-k">PLATFORM</span><span class="obs-v3-v is-emerald">88 Connectors Available · Read-Only</span></div>
+        <div class="obs-v3-kv-row"><span class="obs-v3-k">PLATFORM</span><span class="obs-v3-v is-emerald">4 Live Sources · Read-Only</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">GOVERNANCE</span><span class="obs-v3-v">Zero Household PII · Push Down to Sources</span></div>
       </div>`;
 
@@ -2995,7 +2995,7 @@ function stepAct2V3Frame(clipId, tSec) {
       leftSub: 'NA-0412/0413/0414 · 58 kt · vis 250m',
       centerPill: 'QUERY IN PLACE · DATA VIRTUALIZATION',
       centerPillCls: 'is-emerald',
-      centerLat: '88 CONNECTORS',
+      centerLat: '4 LIVE SOURCES',
       centerSub: 'DATA VIRTUALIZATION · PUSH DOWN TO SOURCES · READ-ONLY · ZERO HOUSEHOLD PII',
       rightDot: 'is-gold',
       rightKicker: 'REROUTE ANALYSIS',
@@ -3018,7 +3018,7 @@ function stepAct2V3Frame(clipId, tSec) {
         <div class="obs-v3-kv-row"><span class="obs-v3-k">PERSONA</span><span class="obs-v3-v">NP_SLEIGH_NAV_ELF · Corridors only · PII masked</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">LIVE JOIN</span><span class="obs-v3-v is-gold">Kafka Weather Stream + S3 Parquet Routes</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">EXECUTION</span><span class="obs-v3-v">Data Virtualization · Push Down to Sources</span></div>
-        <div class="obs-v3-kv-row"><span class="obs-v3-k">PLATFORM</span><span class="obs-v3-v is-emerald">88 Connectors Available · Read-Only</span></div>
+        <div class="obs-v3-kv-row"><span class="obs-v3-k">PLATFORM</span><span class="obs-v3-v is-emerald">4 Live Sources · Read-Only</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">FRESHNESS</span><span class="obs-v3-v">2026-12-24T22:13:50Z · FRESH · ${latMs} ms</span></div>
       </div>`;
 
@@ -3117,7 +3117,7 @@ function stepAct2V3Frame(clipId, tSec) {
       leftSub: 'ALT-0 · NUUK → REYKJAVIK → EDINBURGH',
       centerPill: 'QUERY IN PLACE · DATA VIRTUALIZATION',
       centerPillCls: 'is-emerald',
-      centerLat: '88 CONNECTORS',
+      centerLat: '4 LIVE SOURCES',
       centerSub: 'DATA VIRTUALIZATION · PUSH DOWN TO SOURCES · READ-ONLY · ZERO HOUSEHOLD PII',
       rightDot: 'is-emerald',
       rightKicker: 'ALT-0 CORRIDOR AUTHORIZED',
@@ -3140,7 +3140,7 @@ function stepAct2V3Frame(clipId, tSec) {
         <div class="obs-v3-kv-row"><span class="obs-v3-k">PERSONA</span><span class="obs-v3-v">NP_SLEIGH_NAV_ELF · Corridors only · PII masked</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">LIVE JOIN</span><span class="obs-v3-v is-gold">Kafka Weather Stream + S3 Parquet Routes</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">EXECUTION</span><span class="obs-v3-v">Data Virtualization · Push Down to Sources</span></div>
-        <div class="obs-v3-kv-row"><span class="obs-v3-k">PLATFORM</span><span class="obs-v3-v is-emerald">88 Connectors Available · Read-Only</span></div>
+        <div class="obs-v3-kv-row"><span class="obs-v3-k">PLATFORM</span><span class="obs-v3-v is-emerald">4 Live Sources · Read-Only</span></div>
         <div class="obs-v3-kv-row"><span class="obs-v3-k">FRESHNESS</span><span class="obs-v3-v">2026-12-24T22:13:50Z · FRESH · ${latMs} ms</span></div>
       </div>`;
 

@@ -87,6 +87,24 @@
         if (k === "storm_console" && ports.storm_console) el.lastChild.textContent = "Storm Console :" + ports.storm_console;
       });
 
+      // Update Data Source Status Strip
+      if (Array.isArray(data.sources)) {
+        let onlineCount = 0;
+        for (const src of data.sources) {
+          if (src.status === "online") onlineCount += 1;
+          const el = document.querySelector('.src-pill[data-src="' + src.id + '"]');
+          if (!el) continue;
+          el.classList.remove("is-online", "is-offline");
+          el.classList.add(src.status === "online" ? "is-online" : "is-offline");
+          el.title = src.name + " (" + src.role + ") · Port " + src.port + " · " + src.status.toUpperCase();
+          const sm = el.querySelector("small");
+          if (sm && src.port) sm.textContent = ":" + src.port + " · " + (src.status === "online" ? "ONLINE" : "OFFLINE");
+        }
+        if ($("sourcesSummary")) {
+          $("sourcesSummary").textContent = onlineCount + "/" + data.sources.length + " online";
+        }
+      }
+
       if ($("healthTs")) {
         const now = new Date();
         $("healthTs").textContent = "Updated " + now.toLocaleTimeString();

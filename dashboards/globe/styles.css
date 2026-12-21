@@ -2731,3 +2731,762 @@ html, body {
     padding: clamp(6px, 0.8vw, 12px);
   }
 }
+
+/* =========================================================================
+   v1.1.2 Mrs. Claus 3D Observatory Desk — Zero-Growth Single-Viewport Layout
+   ========================================================================= */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) {
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden !important;
+}
+
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .broadcast-shell {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 12px 8px;
+  gap: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .top-bar {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.master-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(5, 13, 32, 0.88);
+  border: 1px solid rgba(230, 194, 120, 0.5);
+  color: #f5d996;
+  font-size: 11.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.master-back-btn:hover {
+  background: rgba(212, 175, 55, 0.18);
+  border-color: #f5d996;
+}
+
+.brand-text-wrap {
+  min-width: 0;
+  overflow: hidden;
+}
+body:not(.prop-mode):not(.globe-only-mode) .brand-title {
+  font-size: clamp(12.5px, 1.15vw, 15px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:not(.prop-mode):not(.globe-only-mode) .brand-sub {
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body:not(.prop-mode):not(.globe-only-mode) .badge-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.src-toggle {
+  display: inline-flex;
+  border-radius: 999px;
+  background: rgba(6, 12, 28, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  padding: 2px;
+  gap: 2px;
+}
+.src-toggle-btn {
+  border: none;
+  background: transparent;
+  color: #9fb0d8;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.src-toggle-btn.is-active {
+  background: linear-gradient(135deg, #d4af37, #f3d078);
+  color: #081022;
+}
+.src-toggle-btn[data-src-mode="live"].is-active {
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: #041c14;
+}
+
+.trace-sql-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(64, 234, 255, 0.5);
+  background: rgba(14, 38, 66, 0.72);
+  color: #b7f6ff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.trace-sql-btn:hover {
+  background: rgba(64, 234, 255, 0.2);
+  border-color: #40eaff;
+}
+
+body:not(.prop-mode):not(.globe-only-mode) .pill {
+  padding: 3px 8px;
+  font-size: 10px;
+}
+.pill-rehearsal.is-live-mode {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #86efac;
+}
+
+/* Main two-column split strictly locked inside remaining viewport height */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .main-stage {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(305px, 30vw, 410px);
+  gap: 10px;
+}
+
+/* Left: 3D Globe Panel — Cesium strictly isolated via position:absolute */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .earth-panel {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body:not(.prop-mode):not(.globe-only-mode) .earth-header {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+body:not(.prop-mode):not(.globe-only-mode) #earth-header-title {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.sector-chip-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.sector-chip-bar::-webkit-scrollbar { display: none; }
+
+.sector-chip {
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: rgba(11, 21, 46, 0.85);
+  color: #dbe6ff;
+  font-size: 10px;
+  font-weight: 650;
+  padding: 3px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+.sector-chip:hover {
+  border-color: #f3d078;
+  color: #fff6dc;
+}
+.sector-chip.is-active {
+  background: rgba(212, 175, 55, 0.25);
+  border-color: #f3d078;
+  color: #ffe8a3;
+}
+.sector-chip.is-storm {
+  border-color: rgba(255, 86, 71, 0.55);
+  color: #ffc5be;
+}
+.sector-chip.is-storm.is-active {
+  background: rgba(255, 86, 71, 0.26);
+  border-color: #ff6b5b;
+  color: #ffe4e0;
+}
+.sector-chip.is-reset {
+  border-color: rgba(64, 234, 255, 0.38);
+  color: #9befff;
+}
+
+/* Mathematically prevents CesiumJS canvas resize feedback loop */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .earth-canvas-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+}
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .earth-mount {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .cesium-earth-root,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .cesium-widget,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .cesium-widget canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+.live-notice-banner {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(24, 18, 8, 0.92);
+  border: 1px solid rgba(245, 180, 90, 0.6);
+  color: #fde6b8;
+  font-size: 11px;
+  backdrop-filter: blur(8px);
+}
+.live-notice-banner[hidden] { display: none !important; }
+.live-notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.live-notice-actions button,
+.live-notice-actions a {
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(245, 180, 90, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffebc2;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Compact Mission Telemetry Strip (4 KPI chips) */
+.earth-footer.kpi-strip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 10px;
+  flex-wrap: nowrap;
+}
+.kpi-chip {
+  background: rgba(11, 20, 46, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: 7px;
+  padding: 4px 8px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.kpi-chip-k {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #8fa4cf;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-chip-v {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: #f4f7ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-chip-v.is-cyan { color: #67e8f9; }
+.kpi-chip-v.is-gold { color: #f6d57f; }
+.kpi-chip-v.is-emerald { color: #6ee7b7; }
+
+/* Right Column — Brass Field Mirror + Sector Readout + Governed Log */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .right-column {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+body:not(.prop-mode):not(.globe-only-mode) .mirror-panel {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+}
+body:not(.prop-mode):not(.globe-only-mode) .panel-heading {
+  font-size: 10px;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+.panel-badge-sub {
+  font-size: 9.5px;
+  color: #b7f6ff;
+  white-space: nowrap;
+}
+
+.crew-pill-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 7px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.crew-pill-row::-webkit-scrollbar { display: none; }
+.crew-pill {
+  flex: 1 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(8, 15, 36, 0.8);
+  color: #9fb0d8;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.crew-pill:hover {
+  border-color: rgba(243, 208, 120, 0.65);
+  color: #f3f6ff;
+}
+.crew-pill.is-active {
+  background: rgba(212, 175, 55, 0.24);
+  border-color: #f3d078;
+  color: #ffe8a3;
+}
+
+.obs-crew-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(8, 14, 34, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 9px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.obs-crew-portrait-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2.5px solid #d4af37;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #060b18;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.22);
+}
+.obs-crew-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.obs-crew-portrait-wrap .eyeline-pill {
+  font-size: 8px;
+  padding: 1px 5px;
+  bottom: 2px;
+}
+.obs-crew-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.obs-crew-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.obs-crew-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fbff;
+  white-space: nowrap;
+}
+.obs-crew-persona {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(64, 82, 242, 0.24);
+  border: 1px solid rgba(114, 130, 255, 0.45);
+  color: #cdd4ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.obs-crew-role {
+  font-size: 10.5px;
+  color: #f3d078;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.obs-crew-scope {
+  font-size: 10px;
+  color: #b8c7e8;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.obs-crew-wave {
+  height: 12px;
+  justify-content: flex-start;
+  margin-top: 3px;
+}
+
+/* Selected Sector Readout Card */
+.sector-readout-panel {
+  flex: 0 0 auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-brass);
+  border-radius: 11px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.sector-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.sector-status-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 750;
+  background: rgba(64, 234, 255, 0.16);
+  border: 1px solid rgba(64, 234, 255, 0.48);
+  color: #9befff;
+  white-space: nowrap;
+}
+.sector-status-pill.is-storm {
+  background: rgba(255, 86, 71, 0.22);
+  border-color: rgba(255, 86, 71, 0.65);
+  color: #ffc5be;
+}
+.sector-status-pill.is-nominal {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #86efac;
+}
+.sector-trace-link {
+  border: none;
+  background: transparent;
+  color: #f3d078;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+.sector-trace-link:hover { text-decoration: underline; }
+
+.sector-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.sector-metric {
+  background: rgba(7, 13, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 4px 7px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sm-k {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8fa4cf;
+}
+.sm-v {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f3f6ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-v.is-emerald { color: #6ee7b7; }
+.sm-v.is-gold { color: #f6d57f; }
+.sm-v.is-cyan { color: #67e8f9; }
+.sector-lineage-line {
+  margin-top: 5px;
+  font-size: 9.5px;
+  color: #9fb0d8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Governed Event & Provenance Log fills remaining right-column height cleanly */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .log-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+}
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .log-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  gap: 4px;
+  font-size: 10px;
+}
+
+/* Compact single-line bottom control rail */
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .control-rail {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .control-rail .ctrl-btn {
+  padding: 3px 8px;
+  font-size: 10.5px;
+}
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-branch-a,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-branch-b,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-ev-dup,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-ev-pending,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-role-switch,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-mute,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-captions,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) #btn-fallback2d,
+body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .ctrl-select-wrap {
+  display: none;
+}
+
+/* Trace SQL / Zetaris Provenance Modal */
+.sql-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(3, 8, 22, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.sql-modal-backdrop[hidden] { display: none !important; }
+.sql-modal-card {
+  width: min(760px, 95vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #0d1838, #070e24);
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.sql-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sql-modal-kicker {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  color: #f3d078;
+  text-transform: uppercase;
+}
+.sql-modal-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  color: #f8fbff;
+  margin-top: 2px;
+}
+.sql-modal-close {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f6ff;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sql-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.sql-meta-item {
+  background: rgba(6, 12, 28, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 8px;
+  padding: 6px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sql-meta-item .k {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8fa4cf;
+}
+.sql-meta-item strong {
+  font-size: 11.5px;
+  color: #f5f8ff;
+}
+.sql-sources-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sql-sources-label {
+  font-size: 11px;
+  color: #9fb0d8;
+  font-weight: 600;
+}
+.sql-src-tag {
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+.sql-block-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sql-block-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f3d078;
+  letter-spacing: 0.04em;
+}
+.sql-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #040917;
+  border: 1px solid rgba(64, 234, 255, 0.24);
+  color: #cde8ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+.sql-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sql-action-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.sql-action-btn.is-gold {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: rgba(243, 208, 120, 0.65);
+  color: #ffe8a3;
+}
+.sql-action-btn.is-primary {
+  background: linear-gradient(135deg, #3b52f5, #566cff);
+  color: #ffffff;
+}
+
+/* Compact adjustments for 1024x640 & 1280x720 Windows DPI viewports */
+@media (max-width: 1180px), (max-height: 690px) {
+  body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .broadcast-shell {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  body:not(.prop-mode):not(.globe-only-mode):not(.capture-mode) .main-stage {
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 33vw, 355px);
+    gap: 8px;
+  }
+  body:not(.prop-mode):not(.globe-only-mode) .brand-sub { display: none; }
+  body:not(.prop-mode):not(.globe-only-mode) .pill-role { display: none; }
+  .obs-crew-portrait-wrap { width: 56px; height: 56px; }
+  .obs-crew-scope { -webkit-line-clamp: 1; }
+  .sector-lineage-line { display: none; }
+}

@@ -248,8 +248,11 @@ class LiveTelemetryClient:
             if (now - ts) < LIVE_CACHE_TTL_SECONDS:
                 return (cached is not None), cached, last_err
 
-        wx_tbl = self.env.get("NP_WEATHER_STREAM_TABLE", "weather_alerts_stream")
-        tel_tbl = self.env.get("NP_SLEIGH_STREAM_TABLE", "sleigh_telemetry_stream")
+        usl_ns = "lightning.metastore.northpole_gov.command"
+        wx_raw = (self.env.get("NP_WEATHER_STREAM_TABLE") or "weather_alerts_stream").strip()
+        tel_raw = (self.env.get("NP_SLEIGH_STREAM_TABLE") or "sleigh_telemetry_stream").strip()
+        wx_tbl = wx_raw if "." in wx_raw else f"{usl_ns}.{wx_raw}"
+        tel_tbl = tel_raw if "." in tel_raw else f"{usl_ns}.{tel_raw}"
 
         q_wx = (
             f"SELECT sector_id, sector_group, alert_type, severity, wind_kts, visibility_m, reroute_required, event_ts "

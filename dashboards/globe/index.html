@@ -321,45 +321,117 @@
 
     <header class="top-bar">
       <div class="brand-group">
+        <a id="npGlobeMasterPill" class="master-back-btn" href="http://localhost:8500">&larr; Master</a>
         <div class="station-emblem" id="brand-emblem" aria-hidden="true">NP</div>
-        <div>
-          <div class="brand-title" id="brand-title">NORTH POLE BROADCASTING CO. · OBSERVATORY DESK</div>
-          <div class="brand-sub" id="brand-sub">Scenes 07–09 Governed Radio Data Show · Powered by Zetaris Unified Semantic Layer, Query Director &amp; Kafka</div>
+        <div class="brand-text-wrap">
+          <div class="brand-title" id="brand-title">MRS. CLAUS · NORTH POLE OBSERVATORY DESK</div>
+          <div class="brand-sub" id="brand-sub">3D Telemetry Globe · Unified Semantic Layer, Query Director &amp; 4 Live Sources</div>
         </div>
       </div>
       <div class="badge-row">
-        <span class="pill pill-rehearsal" data-testid="mode-badge">REHEARSAL · ILLUSTRATIVE GEOGRAPHY</span>
-        <span class="pill pill-role" data-testid="role-badge">ROLE: NP_SLEIGH_NAV_ELF</span>
-        <span class="pill pill-phase" data-testid="phase-badge" data-phase="watch">PHASE: WATCH</span>
-        <span class="pill pill-clock" data-testid="clock-badge">00:00.0</span>
+        <div class="src-toggle" role="group" aria-label="Data Source Mode">
+          <button type="button" class="src-toggle-btn is-active" id="btn-src-rehearsal" data-src-mode="rehearsal">Rehearsal</button>
+          <button type="button" class="src-toggle-btn" id="btn-src-live" data-src-mode="live">Live Zetaris</button>
+        </div>
+        <button type="button" class="trace-sql-btn" id="btn-trace-sql" title="Inspect Unified Semantic Layer SQL & Zetaris provenance">Trace SQL</button>
+        <span class="pill pill-rehearsal" data-testid="mode-badge">REHEARSAL</span>
+        <span class="pill pill-role" data-testid="role-badge">MRS.CLAUS · PII MASKED</span>
+        <span class="pill pill-phase" data-testid="phase-badge" data-phase="watch" style="display:none">PHASE: WATCH</span>
+        <span class="pill pill-clock" data-testid="clock-badge" style="display:none">00:00.0</span>
       </div>
     </header>
 <main class="main-stage">
       <!-- Left: 3D Earth Station (never covered by Field Mirror!) -->
       <section class="earth-panel" data-testid="earth-panel">
         <div class="earth-header">
-          <span id="earth-header-title">3D North Atlantic Telemetry Globe</span>
-          <span data-testid="renderer-label">WebGL 3D · Drag or Arrow Keys</span>
+          <span id="earth-header-title">3D Observatory Globe</span>
+          <div class="sector-chip-bar" id="sector-chip-bar" role="toolbar" aria-label="Camera Focus Sectors">
+            <button type="button" class="sector-chip is-active" data-sector="global">Global</button>
+            <button type="button" class="sector-chip" data-sector="north_pole">North Pole</button>
+            <button type="button" class="sector-chip" data-sector="reykjavik">Reykjavik</button>
+            <button type="button" class="sector-chip is-storm" data-sector="edinburgh">Edinburgh</button>
+            <button type="button" class="sector-chip" data-sector="frankfurt">Frankfurt</button>
+            <button type="button" class="sector-chip" data-sector="boston">Boston</button>
+            <button type="button" class="sector-chip" data-sector="tokyo">Tokyo</button>
+            <button type="button" class="sector-chip is-reset" id="btn-cam-reset" data-sector="global">Reset</button>
+          </div>
+          <span data-testid="renderer-label" style="display:none">CesiumJS 3D · Drag, Zoom &amp; Tilt</span>
         </div>
         <div class="earth-canvas-wrap">
           <div class="earth-mount" id="earth-mount" data-testid="earth-mount"></div>
+          <div class="live-notice-banner" id="live-notice-banner" hidden>
+            <span id="live-notice-text">Live Zetaris not configured — showing Rehearsal Preview.</span>
+            <div class="live-notice-actions">
+              <button type="button" id="btn-notice-retry">Retry Live</button>
+              <button type="button" id="btn-notice-rehearsal">Rehearsal</button>
+              <a id="btn-notice-zetaris" href="http://localhost:3000" target="_blank" rel="noopener">Zetaris UI &nearr;</a>
+              <button type="button" id="btn-notice-close" aria-label="Dismiss">&times;</button>
+            </div>
+          </div>
         </div>
-        <div class="earth-footer">
-          <span class="truth-chip" data-testid="truth-incident">incident: none</span>
-          <span class="truth-chip" data-testid="truth-route">route: none</span>
-          <span class="truth-chip" data-testid="truth-delivery">deliveryMarked: false</span>
-          <span class="truth-chip" data-testid="truth-clearance">safetyClearance: false</span>
+        <div class="earth-footer kpi-strip">
+          <div class="kpi-chip">
+            <span class="kpi-chip-k">Active Corridor</span>
+            <span class="kpi-chip-v is-cyan" id="kpi-corridor">NORTH ATLANTIC · ALT-B</span>
+          </div>
+          <div class="kpi-chip">
+            <span class="kpi-chip-k">Sleigh Airspeed</span>
+            <span class="kpi-chip-v is-gold" id="kpi-airspeed">214.6 kts</span>
+          </div>
+          <div class="kpi-chip">
+            <span class="kpi-chip-k">Global Readiness</span>
+            <span class="kpi-chip-v is-emerald" id="kpi-readiness">99.4%</span>
+          </div>
+          <div class="kpi-chip" title="PostgreSQL 16 · MySQL 8.4 · S3/RustFS Parquet · Apache Kafka">
+            <span class="kpi-chip-k">Sources Queried</span>
+            <span class="kpi-chip-v" id="kpi-sources">4 Live Sources</span>
+          </div>
+          <span class="truth-chip" data-testid="truth-incident" style="display:none">incident: none</span>
+          <span class="truth-chip" data-testid="truth-route" style="display:none">route: none</span>
+          <span class="truth-chip" data-testid="truth-delivery" style="display:none">deliveryMarked: false</span>
+          <span class="truth-chip" data-testid="truth-clearance" style="display:none">safetyClearance: false</span>
         </div>
       </section>
 
-      <!-- Right: Brass Field Mirror + Governed Event & Provenance Log -->
+      <!-- Right: Brass Field Mirror + Selected Sector Readout + Governed Event & Provenance Log -->
       <div class="right-column">
         <section class="mirror-panel" data-testid="mirror-panel">
           <div class="panel-heading">
-            <span>Brass Field Mirror &amp; Observatory Desk</span>
-            <span data-testid="audio-bus-badge">3-BUS AUDIO · -16 LUFS</span>
+            <span>Brass Field Mirror &amp; Crew Check-In</span>
+            <span class="panel-badge-sub" id="mirror-scope-badge" data-testid="audio-bus-badge">MRS. CLAUS · PII MASKED</span>
           </div>
           <div id="field-mirror-mount"></div>
+        </section>
+
+        <section class="sector-readout-panel" id="sector-readout-panel" data-testid="sector-readout">
+          <div class="panel-heading">
+            <span id="sector-card-title">Global Command · North Atlantic</span>
+            <div class="sector-head-right">
+              <span class="sector-status-pill" id="sector-status-badge">ALT-B ACTIVE</span>
+              <button type="button" class="sector-trace-link" id="btn-sector-trace-sql">Trace SQL &nearr;</button>
+            </div>
+          </div>
+          <div class="sector-metrics-grid">
+            <div class="sector-metric">
+              <span class="sm-k">Recipients</span>
+              <span class="sm-v" id="sec-recipients">2,100,000,000</span>
+            </div>
+            <div class="sector-metric">
+              <span class="sm-k">Build Coverage</span>
+              <span class="sm-v is-emerald" id="sec-coverage">99.4%</span>
+            </div>
+            <div class="sector-metric">
+              <span class="sm-k">Airspeed</span>
+              <span class="sm-v is-gold" id="sec-airspeed">214.6 kts</span>
+            </div>
+            <div class="sector-metric">
+              <span class="sm-k">Corridor / Weather</span>
+              <span class="sm-v is-cyan" id="sec-weather">North Atlantic ALT-B</span>
+            </div>
+          </div>
+          <div class="sector-lineage-line" id="sec-lineage">
+            Unified Semantic Layer · Query in Place · PostgreSQL + MySQL + S3/RustFS Parquet + Kafka
+          </div>
         </section>
 
 
@@ -556,7 +628,43 @@
     </div>
 
   <script type="module" src="./app.js"></script>
-<a id="npGlobeMasterPill" href="http://localhost:8500" style="position:fixed;top:12px;left:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:rgba(5,13,32,0.82);border:1px solid rgba(230,194,120,0.45);color:#f5d996;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;font-size:12px;font-weight:600;text-decoration:none;backdrop-filter:blur(6px);">&larr; Master</a>
+  <!-- Trace SQL / Zetaris Provenance Modal -->
+  <div class="sql-modal-backdrop" id="sql-trace-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sql-modal-title">
+    <div class="sql-modal-card">
+      <div class="sql-modal-head">
+        <div>
+          <div class="sql-modal-kicker">ZETARIS UNIFIED SEMANTIC LAYER · QUERY DIRECTOR PROVENANCE</div>
+          <h2 class="sql-modal-title" id="sql-modal-title">Trace SQL &amp; Data Lineage</h2>
+        </div>
+        <button type="button" class="sql-modal-close" id="btn-sql-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="sql-meta-strip">
+        <div class="sql-meta-item"><span class="k">Sector</span><strong id="sql-meta-sector">Global Command</strong></div>
+        <div class="sql-meta-item"><span class="k">Mode</span><strong id="sql-meta-mode">REHEARSAL</strong></div>
+        <div class="sql-meta-item"><span class="k">Persona</span><strong id="sql-meta-persona">NP_MRS_CLAUS_OPS (PII Masked)</strong></div>
+        <div class="sql-meta-item"><span class="k">Latency / Rows</span><strong id="sql-meta-perf">38 ms · 12 rows</strong></div>
+      </div>
+      <div class="sql-sources-row">
+        <span class="sql-sources-label">Sources Queried in Place:</span>
+        <span class="sql-src-tag">PostgreSQL 16</span>
+        <span class="sql-src-tag">MySQL 8.4</span>
+        <span class="sql-src-tag">S3/RustFS Parquet</span>
+        <span class="sql-src-tag">Apache Kafka</span>
+      </div>
+      <div class="sql-block-wrap">
+        <div class="sql-block-label">1. Unified Semantic Layer — Regional Command Summary</div>
+        <pre class="sql-code" id="sql-code-summary"></pre>
+      </div>
+      <div class="sql-block-wrap">
+        <div class="sql-block-label">2. Live Kafka Weather Stream — North Atlantic Alerts</div>
+        <pre class="sql-code" id="sql-code-weather"></pre>
+      </div>
+      <div class="sql-modal-foot">
+        <button type="button" class="sql-action-btn is-gold" id="btn-copy-sql">Copy SQL</button>
+        <a class="sql-action-btn is-primary" id="link-open-zetaris" href="http://localhost:3000" target="_blank" rel="noopener">Open Zetaris SQL Workspace &nearr;</a>
+      </div>
+    </div>
+  </div>
 <script>fetch("/health").then(r=>r.json()).then(d=>{if(d&&d.master_url)document.getElementById("npGlobeMasterPill").href=d.master_url;}).catch(()=>{});</script>
 <script>(function(){var q=new URLSearchParams(location.search);if(q.get('cleanSphere')==='1'||q.get('embed')==='1'||q.get('mode')==='prop'){var e=document.getElementById('npGlobeMasterPill');if(e)e.style.display='none';}})();<\/script>
 </body>

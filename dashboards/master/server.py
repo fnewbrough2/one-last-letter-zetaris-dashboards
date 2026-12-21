@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import mimetypes
 import os
+import socket
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -80,6 +81,55 @@ def _probe_zetaris(base_url: str) -> Dict[str, Any]:
     return {"status": "offline", "label": "REHEARSAL PREVIEW", "url": base_url, "http": 0}
 
 
+
+def _probe_tcp(host: str, port: int, timeout: float = 0.4) -> bool:
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _probe_sources(zetaris_info: Dict[str, Any]) -> List[Dict[str, Any]]:
+    zu = urllib.parse.urlparse(ZETARIS_URL)
+    z_port = zu.port or (443 if zu.scheme == "https" else 80)
+    bind_host = ENV.get("NP_BIND_ADDR", "127.0.0.1") or "127.0.0.1"
+    if bind_host == "0.0.0.0":
+        bind_host = "127.0.0.1"
+
+    specs = [
+        ("pg", "PostgreSQL 16", "Workshop ERP", bind_host, int(ENV.get("NP_PG_PUBLISH_PORT", "25432"))),
+        ("mysql", "MySQL 8.4", "Regional Post", bind_host, int(ENV.get("NP_MYSQL_PUBLISH_PORT", "23306"))),
+        ("s3", "RustFS S3 Parquet", "Naughty & Nice + Routes", bind_host, int(ENV.get("NP_S3_API_PORT", "29000"))),
+        ("kafka", "Apache Kafka", "Weather & Sleigh Streams", bind_host, int(ENV.get("NP_KAFKA_PUBLISH_PORT", "29092"))),
+    ]
+    out: List[Dict[str, Any]] = [
+        {
+            "id": "zetaris",
+            "name": "Zetaris Engine",
+            "role": "USL & Query Director",
+            "port": z_port,
+            "status": "online" if zetaris_info.get("status") == "live" else "offline",
+        }
+    ]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        futs = [(spec, ex.submit(_probe_tcp, spec[3], spec[4], 0.4)) for spec in specs]
+        for (sid, name, role, _h, port), fut in futs:
+            up = False
+            try:
+                up = bool(fut.result())
+            except Exception:
+                up = False
+            out.append({
+                "id": sid,
+                "name": name,
+                "role": role,
+                "port": port,
+                "status": "online" if up else "offline",
+            })
+    return out
+
+
 def build_status() -> Dict[str, Any]:
     targets = {
         "command_centre": f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/health",
@@ -103,7 +153,7 @@ def build_status() -> Dict[str, Any]:
             return {"status": "offline", "label": "OFFLINE", "url": url}
         d = r.get("data") or {}
         mode = str(d.get("mode") or ("live" if z_live else "rehearsal")).lower()
-        if mode == "live" and z_live:
+        if z_live and mode in ("live", "auto"):
             return {"status": "live", "label": "LIVE ZETARIS", "url": url}
         return {"status": "rehearsal", "label": "REHEARSAL PREVIEW", "url": url}
 
@@ -136,6 +186,7 @@ def build_status() -> Dict[str, Any]:
             "governed_personas": 3,
         },
         "services": services,
+        "sources": _probe_sources(zetaris),
     }
 
 

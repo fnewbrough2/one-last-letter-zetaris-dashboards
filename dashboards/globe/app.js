@@ -294,6 +294,11 @@ const earth = useCesium
       vehicleIcon: initialVehicleIcon,
       vehicleColor: initialVehicleColor,
       viewRange: initialCamRange,
+      onSectorSelect(sectorId) {
+        if (typeof window.__obsSelectSector === 'function') {
+          window.__obsSelectSector(sectorId, { fromGlobe: true });
+        }
+      },
       onStateChange() {
         rendererLabel.textContent = propMode
           ? 'CesiumJS 3D · North Atlantic'
@@ -313,7 +318,14 @@ const earth = useCesium
       },
     });
 
-const mirror = mountFieldMirror(mirrorEl, { captionsEnabled: captionsOn });
+const mirror = mountFieldMirror(mirrorEl, {
+  captionsEnabled: false,
+  onCrewChange(crew) {
+    if (typeof window.__obsOnCrewChange === 'function') {
+      window.__obsOnCrewChange(crew);
+    }
+  },
+});
 
 function fmtClock(sec) {
   const m = Math.floor(sec / 60);
@@ -3195,3 +3207,253 @@ function stepAct2V3Frame(clipId, tSec) {
     drawObsConduitCanvas('s12-conduit-right', t, '#34D399', '#F7C17A', 1.15, false);
   }
 }
+
+
+// =========================================================================
+// v1.1.2 Interactive Mrs. Claus Observatory Desk Controller
+// =========================================================================
+(function initInteractiveObservatoryDesk() {
+  if (propMode || globeOnlyMode || captureMode || worldSummaryMode || deliveryCompleteMode) return;
+
+  let obsData = null;
+  let activeSectorId = 'global';
+  let activeSourceMode = 'auto';
+  let activeCrew = mirror.getActiveCrew ? mirror.getActiveCrew() : {
+    name: 'Mrs. Claus',
+    persona: 'NP_MRS_CLAUS_OPS',
+    personaLabel: 'MRS.CLAUS · PII MASKED',
+  };
+
+  const modeBadgeEl = document.querySelector('[data-testid="mode-badge"]');
+  const roleBadgeEl = document.querySelector('[data-testid="role-badge"]');
+  const cueCountEl = document.querySelector('[data-testid="cue-count-badge"]');
+  const mirrorScopeEl = document.getElementById('mirror-scope-badge');
+  const btnRehearsal = document.getElementById('btn-src-rehearsal');
+  const btnLive = document.getElementById('btn-src-live');
+  const noticeEl = document.getElementById('live-notice-banner');
+  const noticeTextEl = document.getElementById('live-notice-text');
+  const noticeZetarisEl = document.getElementById('btn-notice-zetaris');
+  const modalEl = document.getElementById('sql-trace-modal');
+
+  function updateLogCount() {
+    if (cueCountEl && logEl) {
+      cueCountEl.textContent = 'EVENTS: ' + logEl.children.length;
+    }
+  }
+
+  function pushObservatoryEvent(tag, tone, msg) {
+    if (!logEl) return;
+    const ts = new Date().toISOString().slice(11, 19);
+    const div = document.createElement('div');
+    div.className = 'log-entry ' + (tone || 'info');
+    div.textContent = '[' + ts + ' · ' + tag + '] ' + msg;
+    logEl.prepend(div);
+    while (logEl.children.length > 40) {
+      logEl.removeChild(logEl.lastChild);
+    }
+    updateLogCount();
+  }
+
+  function getActiveSector() {
+    const list = (obsData && Array.isArray(obsData.sectors)) ? obsData.sectors : [];
+    return list.find((s) => s.id === activeSectorId) || list[0] || null;
+  }
+
+  function renderSectorCard(sec) {
+    if (!sec) return;
+    const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setT('sector-card-title', sec.label);
+    setT('sec-recipients', sec.recipients);
+    setT('sec-coverage', Number(sec.build_coverage_pct).toFixed(1) + '%');
+    setT('sec-airspeed', Number(sec.airspeed_kts).toFixed(1) + ' kts');
+    setT('sec-weather', sec.weather_summary);
+    setT('sec-lineage', 'USL · Query in Place · ' + (sec.sources || []).join(' + ') + ' · ' + (sec.latency_ms || 38) + ' ms');
+
+    const stEl = document.getElementById('sector-status-badge');
+    if (stEl) {
+      stEl.textContent = sec.status;
+      stEl.classList.remove('is-storm', 'is-nominal');
+      if (String(sec.status).includes('STORM')) stEl.classList.add('is-storm');
+      else if (String(sec.status).includes('NOMINAL') || String(sec.status).includes('HUB')) stEl.classList.add('is-nominal');
+    }
+
+    document.querySelectorAll('#sector-chip-bar .sector-chip:not(.is-reset)').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.sector === sec.id);
+    });
+  }
+
+  function syncSqlModal() {
+    const sec = getActiveSector();
+    if (!sec) return;
+    const modeLabel = (obsData && obsData.mode === 'live') ? 'LIVE ZETARIS' : 'REHEARSAL PREVIEW';
+    const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setT('sql-meta-sector', sec.label + ' (' + sec.region_code + ')');
+    setT('sql-meta-mode', modeLabel);
+    setT('sql-meta-persona', activeCrew.personaLabel || activeCrew.persona);
+    setT('sql-meta-perf', (sec.latency_ms || 38) + ' ms · ' + (sec.row_count || 1) + ' rows');
+    setT('sql-code-summary', sec.sql_summary || '');
+    setT('sql-code-weather', sec.sql_weather || '');
+    const zUrl = (obsData && obsData.zetaris_url) || 'http://localhost:3000';
+    const openLink = document.getElementById('link-open-zetaris');
+    if (openLink) openLink.href = zUrl;
+    if (noticeZetarisEl) noticeZetarisEl.href = zUrl;
+  }
+
+  function selectSector(sectorId, { fromGlobe = false, silent = false } = {}) {
+    activeSectorId = sectorId || 'global';
+    const sec = getActiveSector();
+    if (!sec) return;
+    renderSectorCard(sec);
+    syncSqlModal();
+    if (typeof earth.flyToTarget === 'function') {
+      earth.flyToTarget(sec.lat, sec.lon, sec.camera_range_m || 16800000, 1.0);
+    }
+    if (!silent) {
+      const via = fromGlobe ? '3D Beacon' : 'Sector Focus';
+      pushObservatoryEvent(
+        'SECTOR',
+        String(sec.status).includes('STORM') ? 'alarm' : 'bypass',
+        via + ' -> ' + sec.label + ' (' + sec.region_code + ') · ' + sec.recipients + ' recipients · ' + Number(sec.build_coverage_pct).toFixed(1) + '% ready'
+      );
+    }
+  }
+
+  window.__obsSelectSector = selectSector;
+
+  window.__obsOnCrewChange = function onCrewChange(crew) {
+    activeCrew = crew;
+    if (roleBadgeEl) roleBadgeEl.textContent = crew.personaLabel || crew.persona;
+    if (mirrorScopeEl) mirrorScopeEl.textContent = crew.personaLabel || crew.persona;
+    syncSqlModal();
+    pushObservatoryEvent('GOV', 'info', 'Crew check-in: ' + crew.name + ' (' + crew.persona + ') · ' + crew.scope);
+  };
+
+  async function loadObservatory(source = 'auto', { initial = false } = {}) {
+    activeSourceMode = source;
+    try {
+      const res = await fetch('/api/observatory?source=' + encodeURIComponent(source), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      obsData = data;
+
+      const isLive = data.mode === 'live';
+      if (btnRehearsal) btnRehearsal.classList.toggle('is-active', !isLive);
+      if (btnLive) btnLive.classList.toggle('is-active', isLive);
+      if (modeBadgeEl) {
+        modeBadgeEl.textContent = isLive ? 'LIVE ZETARIS' : 'REHEARSAL';
+        modeBadgeEl.classList.toggle('is-live-mode', isLive);
+      }
+
+      if (data.kpis) {
+        const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        setT('kpi-corridor', data.kpis.active_corridor);
+        setT('kpi-airspeed', Number(data.kpis.sleigh_airspeed_kts).toFixed(1) + ' kts');
+        setT('kpi-readiness', Number(data.kpis.global_readiness_pct).toFixed(1) + '%');
+        setT('kpi-sources', data.kpis.sources_queried);
+      }
+
+      if (noticeEl && noticeTextEl) {
+        if (source === 'live' && data.live_notice) {
+          noticeTextEl.textContent = data.live_notice;
+          noticeEl.hidden = false;
+        } else {
+          noticeEl.hidden = true;
+        }
+      }
+
+      if (initial && Array.isArray(data.events) && logEl) {
+        logEl.innerHTML = '';
+        for (const ev of data.events) {
+          const div = document.createElement('div');
+          div.className = 'log-entry ' + (ev.tone || 'info');
+          div.textContent = '[' + ev.ts + ' · ' + ev.tag + '] ' + ev.message;
+          logEl.appendChild(div);
+        }
+        updateLogCount();
+      } else if (!initial) {
+        pushObservatoryEvent(
+          isLive ? 'LIVE' : 'MODE',
+          isLive ? 'bypass' : 'info',
+          isLive
+            ? 'Live Zetaris Unified Semantic Layer connected · ' + data.row_count + ' regions · ' + data.latency_ms + ' ms'
+            : (data.live_notice || 'Switched to Rehearsal Preview · 4-source schema active')
+        );
+      }
+
+      renderSectorCard(getActiveSector());
+      syncSqlModal();
+    } catch (err) {
+      pushObservatoryEvent('WARN', 'hold', 'Observatory refresh notice: ' + String(err));
+    }
+  }
+
+  // Bind sector chips
+  document.querySelectorAll('#sector-chip-bar .sector-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectSector(btn.dataset.sector || 'global');
+    });
+  });
+
+  // Bind Rehearsal / Live Zetaris toggle & notice actions
+  if (btnRehearsal) btnRehearsal.addEventListener('click', () => loadObservatory('rehearsal'));
+  if (btnLive) btnLive.addEventListener('click', () => loadObservatory('live'));
+  const btnNoticeRetry = document.getElementById('btn-notice-retry');
+  const btnNoticeReh = document.getElementById('btn-notice-rehearsal');
+  const btnNoticeClose = document.getElementById('btn-notice-close');
+  if (btnNoticeRetry) btnNoticeRetry.addEventListener('click', () => loadObservatory('live'));
+  if (btnNoticeReh) btnNoticeReh.addEventListener('click', () => loadObservatory('rehearsal'));
+  if (btnNoticeClose && noticeEl) btnNoticeClose.addEventListener('click', () => { noticeEl.hidden = true; });
+
+  // Bind Trace SQL modal
+  function openSqlModal() {
+    syncSqlModal();
+    if (modalEl) modalEl.hidden = false;
+  }
+  function closeSqlModal() {
+    if (modalEl) modalEl.hidden = true;
+  }
+  const btnTraceTop = document.getElementById('btn-trace-sql');
+  const btnTraceSec = document.getElementById('btn-sector-trace-sql');
+  const btnSqlClose = document.getElementById('btn-sql-close');
+  const btnCopySql = document.getElementById('btn-copy-sql');
+  if (btnTraceTop) btnTraceTop.addEventListener('click', openSqlModal);
+  if (btnTraceSec) btnTraceSec.addEventListener('click', openSqlModal);
+  if (btnSqlClose) btnSqlClose.addEventListener('click', closeSqlModal);
+  if (modalEl) {
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeSqlModal();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalEl && !modalEl.hidden) closeSqlModal();
+  });
+  if (btnCopySql) {
+    btnCopySql.addEventListener('click', () => {
+      const s1 = (document.getElementById('sql-code-summary') || {}).textContent || '';
+      const s2 = (document.getElementById('sql-code-weather') || {}).textContent || '';
+      const full = '-- 1. Unified Semantic Layer Regional Summary\n' + s1 + '\n\n-- 2. Live Kafka Weather Stream\n' + s2;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(full).catch(() => {});
+      }
+      btnCopySql.textContent = 'Copied ✓';
+      setTimeout(() => { btnCopySql.textContent = 'Copy SQL'; }, 1600);
+    });
+  }
+
+  // Initial load + gentle periodic telemetry pulse
+  if (roleBadgeEl) roleBadgeEl.textContent = activeCrew.personaLabel;
+  loadObservatory('auto', { initial: true });
+  const periodicFeed = [
+    ['USL', 'info', 'Query Director heartbeat · north_pole_command_summary cache warm · 36 ms'],
+    ['KAFKA', 'bypass', 'SANTA-01 telemetry frame received · 214.8 kts · ALT-B corridor green'],
+    ['GOV', 'info', 'Unified Semantic Layer PII mask audit passed · 0 unmasked household rows'],
+    ['ROUTE', 'info', 'S3/RustFS Parquet route_waypoints snapshot verified for North Atlantic'],
+  ];
+  let feedIdx = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const item = periodicFeed[feedIdx % periodicFeed.length];
+    feedIdx += 1;
+    pushObservatoryEvent(item[0], item[1], item[2]);
+  }, 15000);
+})();

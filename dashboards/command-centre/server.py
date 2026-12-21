@@ -84,16 +84,16 @@ def _probe_zetaris_live():
     if not has_valid_zetaris_creds("santa"):
         return False, "Zetaris credentials not configured in .env (running rehearsal preview)"
     try:
-        login_url = BASE + "/api/proxy/auth/login"
+        login_url = BASE + "/api/auth/login"
         payload = json.dumps({
-            "email": ENV.get("NP_Z_SANTA_EMAIL", ""),
+            "username": ENV.get("NP_Z_SANTA_EMAIL", ""),
             "password": ENV.get("NP_Z_SANTA_PASSWORD", ""),
         }).encode("utf-8")
         req = Request(login_url, data=payload, headers={"Content-Type": "application/json", "Accept": "application/json"}, method="POST")
         with urlopen(req, timeout=1.5) as resp:
             if 200 <= resp.status < 300:
                 body = json.loads(resp.read().decode("utf-8", "replace") or "{}")
-                tok = body.get("token") or (body.get("data") or {}).get("token") or body.get("access_token")
+                tok = body.get("idToken") or body.get("token") or (body.get("data") or {}).get("token") or body.get("accessToken") or body.get("access_token")
                 if tok:
                     return True, ""
             return False, f"Zetaris auth returned HTTP {resp.status}"

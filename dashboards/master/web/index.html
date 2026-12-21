@@ -76,6 +76,19 @@
       </div>
     </section>
 
+    <!-- Live Data Sources Strip -->
+    <section class="health-strip sources-strip" aria-label="Live Data Sources">
+      <span class="health-strip-label">DATA SOURCES · QUERIED IN PLACE</span>
+      <div class="health-pills" id="sourcePills">
+        <span class="src-pill is-offline" data-src="zetaris"><span class="dot"></span><strong>Zetaris Engine</strong><small>:3000</small></span>
+        <span class="src-pill is-offline" data-src="pg"><span class="dot"></span><strong>PostgreSQL 16</strong><small>:25432</small></span>
+        <span class="src-pill is-offline" data-src="mysql"><span class="dot"></span><strong>MySQL 8.4</strong><small>:23306</small></span>
+        <span class="src-pill is-offline" data-src="s3"><span class="dot"></span><strong>RustFS S3 Parquet</strong><small>:29000</small></span>
+        <span class="src-pill is-offline" data-src="kafka"><span class="dot"></span><strong>Apache Kafka</strong><small>:29092</small></span>
+      </div>
+      <span class="health-ts" id="sourcesSummary">Probing…</span>
+    </section>
+
     <!-- Service Health Strip -->
     <section class="health-strip" aria-label="Live Service Health">
       <span class="health-strip-label">STATION TELEMETRY</span>

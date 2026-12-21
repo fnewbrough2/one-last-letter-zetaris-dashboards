@@ -230,6 +230,18 @@ def _read_env_file(path: Path) -> Dict[str, str]:
     return out
 
 
+
+def is_valid_cred(val: Optional[str]) -> bool:
+    s = (val or "").strip()
+    if not s or len(s) < 3:
+        return False
+    up = s.upper()
+    if up in ("REPLACE_ME", "CHANGE_ME", "EXAMPLE", "NONE", "NULL", "TODO"):
+        return False
+    if up.startswith(("REPLACE_ME", "YOUR_", "CHANGE_ME", "<")):
+        return False
+    return True
+
 def load_config(root_dir: Optional[Path] = None) -> Dict[str, str]:
     """Load Zetaris config from NP_ENV_FILE, demo root .env, and process environment."""
     base = (root_dir or Path(__file__).resolve().parent).resolve()
@@ -238,7 +250,7 @@ def load_config(root_dir: Optional[Path] = None) -> Dict[str, str]:
     if explicit:
         candidates.append(Path(explicit))
     # Matches repo root .env when running live Zetaris stack
-    candidates.extend([base.parent.parent / ".env", base.parent / ".env", base / ".env"])
+    candidates.extend([base.parent.parent / "stack" / ".env", base.parent.parent / ".env", base.parent / ".env", base / ".env"])
 
     merged: Dict[str, str] = {}
     for cand in candidates:
@@ -399,8 +411,20 @@ class ZetarisReadOnlyClient:
     def __init__(self, env: Optional[Mapping[str, str]] = None) -> None:
         self.env = dict(env) if env is not None else load_config()
         self.base_url = self.env.get("ZETARIS_URL", DEFAULT_ZETARIS_URL).rstrip("/")
-        self.nav_email = self.env.get("NP_Z_NAV_ELF_EMAIL", "").strip()
-        self.nav_password = self.env.get("NP_Z_NAV_ELF_PASSWORD", "").strip()
+        self.nav_email = ""
+        self.nav_password = ""
+        for ek, pk in (
+            ("NP_Z_NAV_ELF_EMAIL", "NP_Z_NAV_ELF_PASSWORD"),
+            ("NP_Z_MRS_CLAUS_EMAIL", "NP_Z_MRS_CLAUS_PASSWORD"),
+            ("NP_Z_SANTA_EMAIL", "NP_Z_SANTA_PASSWORD"),
+            ("ZETARIS_ADMIN_EMAIL", "ZETARIS_ADMIN_PASSWORD"),
+        ):
+            ev = self.env.get(ek, "").strip()
+            pv = self.env.get(pk, "").strip()
+            if is_valid_cred(ev) and is_valid_cred(pv):
+                self.nav_email = ev
+                self.nav_password = pv
+                break
         self._secrets = [
             v
             for k, v in self.env.items()
@@ -456,6 +480,9 @@ class ZetarisReadOnlyClient:
             self._regional_cache_ts = time.monotonic()
             self._regional_cache_data = json.loads(json.dumps(payload))
             self._cache_ts = 0.0
+
+    def has_valid_credentials(self) -> bool:
+        return is_valid_cred(self.nav_email) and is_valid_cred(self.nav_password)
 
     @property
     def endpoint(self) -> str:

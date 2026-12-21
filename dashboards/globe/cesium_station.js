@@ -558,7 +558,7 @@ export function mountCesiumEarth(el, options = {}) {
   const observatoryGold = Boolean(options.observatoryGold);
   const cleanSphere = Boolean(options.cleanSphere);
   const polarV3 = Boolean(options.polarV3);
-  const defaultViewRange = globeOnly ? 24000000 : (options.propMode ? 29000000 : 6100000);
+  const defaultViewRange = globeOnly ? 24000000 : (options.propMode ? 29000000 : 16800000);
   let viewRange = Number.isFinite(Number(options.viewRange)) && Number(options.viewRange) > 0
     ? Number(options.viewRange)
     : defaultViewRange;
@@ -2475,35 +2475,112 @@ export function mountCesiumEarth(el, options = {}) {
   }
   syncVisibility();
 
+  function computeNadirCameraPose(lat, lon, rangeM) {
+    const safeLat = Math.max(-85.0, Math.min(85.0, Number(lat) || 0));
+    const safeLon = Number(lon) || 0;
+    const surfacePt = Cesium.Cartesian3.fromDegrees(safeLon, safeLat, 0);
+    const radialDir = Cesium.Cartesian3.normalize(surfacePt, new Cesium.Cartesian3());
+    const distFromCenter = Cesium.Cartesian3.magnitude(surfacePt) + Math.max(2200000, Number(rangeM) || defaultViewRange);
+    const destination = Cesium.Cartesian3.multiplyByScalar(radialDir, distFromCenter, new Cesium.Cartesian3());
+    const direction = Cesium.Cartesian3.negate(radialDir, new Cesium.Cartesian3());
+    const right = Cesium.Cartesian3.normalize(
+      Cesium.Cartesian3.cross(direction, Cesium.Cartesian3.UNIT_Z, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    );
+    const up = Cesium.Cartesian3.normalize(
+      Cesium.Cartesian3.cross(right, direction, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    );
+    return { destination, direction, up };
+  }
+
   function applyCamera() {
-    // Frame the North Atlantic in cinematic 3D relief with curved atmospheric horizon visible
-    if (options.propMode && !globeOnly) {
-      // True geocentric nadir: camera sits on the radial ray through (viewLon, viewLat)
-      // looking straight at Earth's center (0,0,0) with geographic North up -> zero 3D perspective drift.
-      const surfacePt = Cesium.Cartesian3.fromDegrees(viewLon, viewLat, 0);
-      const radialDir = Cesium.Cartesian3.normalize(surfacePt, new Cesium.Cartesian3());
-      const distFromCenter = Cesium.Cartesian3.magnitude(surfacePt) + viewRange;
-      const destination = Cesium.Cartesian3.multiplyByScalar(radialDir, distFromCenter, new Cesium.Cartesian3());
-      const direction = Cesium.Cartesian3.negate(radialDir, new Cesium.Cartesian3());
-      const right = Cesium.Cartesian3.normalize(
-        Cesium.Cartesian3.cross(direction, Cesium.Cartesian3.UNIT_Z, new Cesium.Cartesian3()),
-        new Cesium.Cartesian3()
-      );
-      const up = Cesium.Cartesian3.normalize(
-        Cesium.Cartesian3.cross(right, direction, new Cesium.Cartesian3()),
-        new Cesium.Cartesian3()
-      );
+    // True geocentric nadir frames the entire 3D Earth dead-center with balanced space around it
+    if (!globeOnly) {
+      const pose = computeNadirCameraPose(viewLat, viewLon, viewRange);
       viewer.camera.setView({
-        destination,
-        orientation: { direction, up },
+        destination: pose.destination,
+        orientation: { direction: pose.direction, up: pose.up },
       });
       return;
     }
     const target = Cesium.Cartesian3.fromDegrees(viewLon, viewLat, 0);
-    const heading = Cesium.Math.toRadians(globeOnly ? 0.0 : 6.0);
-    const pitch = Cesium.Math.toRadians(globeOnly ? -89.8 : -72.0);
+    const heading = Cesium.Math.toRadians(0.0);
+    const pitch = Cesium.Math.toRadians(-89.8);
     viewer.camera.lookAt(target, new Cesium.HeadingPitchRange(heading, pitch, viewRange));
     viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+  }
+
+  function flyToTarget(lat, lon, rangeM = defaultViewRange, duration = 1.05) {
+    if (disposed) return;
+    viewLat = Number(lat);
+    viewLon = Number(lon);
+    if (Number.isFinite(Number(rangeM)) && Number(rangeM) > 0) {
+      viewRange = Number(rangeM);
+    }
+    const pose = computeNadirCameraPose(viewLat, viewLon, viewRange);
+    viewer.camera.flyTo({
+      destination: pose.destination,
+      orientation: { direction: pose.direction, up: pose.up },
+      duration: Math.max(0.25, Number(duration) || 1.05),
+    });
+  }
+
+  // Interactive Observatory Sector Beacons (clickable directly on the 3D Earth!)
+  const obsBeacons = [];
+  let clickHandler = null;
+  if (!options.propMode && !globeOnly) {
+    if (waypointEnts.pole) waypointEnts.pole._observatorySectorId = 'north_pole';
+    if (waypointEnts.iceland) waypointEnts.iceland._observatorySectorId = 'reykjavik';
+    if (waypointEnts.edinburgh) waypointEnts.edinburgh._observatorySectorId = 'edinburgh';
+    if (waypointEnts.nuuk) waypointEnts.nuuk._observatorySectorId = 'reykjavik';
+    if (waypointEnts.stjohns) waypointEnts.stjohns._observatorySectorId = 'boston';
+    const sectorDefs = [
+      { id: 'frankfurt', label: 'Frankfurt', lat: 50.11, lon: 11.5, color: '#6EE7B7' },
+      { id: 'boston', label: 'Boston', lat: 42.36, lon: -71.06, color: '#6EE7B7' },
+      { id: 'tokyo', label: 'Tokyo', lat: 35.68, lon: 139.65, color: '#6EE7B7' },
+    ];
+    for (const s of sectorDefs) {
+      const ent = viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(s.lon, s.lat, 90000),
+        point: {
+          pixelSize: s.id === 'edinburgh' ? 12 : 10,
+          color: Cesium.Color.fromCssColorString(s.color),
+          outlineColor: Cesium.Color.fromCssColorString('#060D22'),
+          outlineWidth: 2,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+        label: {
+          text: s.label,
+          font: '600 11.5px Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+          fillColor: Cesium.Color.fromCssColorString('#F7FAFF'),
+          outlineColor: Cesium.Color.fromCssColorString('#050B1A'),
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          showBackground: true,
+          backgroundColor: Cesium.Color.fromCssColorString('rgba(7, 14, 34, 0.78)'),
+          backgroundPadding: new Cesium.Cartesian2(6, 3),
+          pixelOffset: new Cesium.Cartesian2(0, -16),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+      });
+      ent._observatorySectorId = s.id;
+      obsBeacons.push(ent);
+    }
+
+    clickHandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+    clickHandler.setInputAction((movement) => {
+      const picked = viewer.scene.pick(movement.position);
+      const ent = picked && picked.id ? picked.id : null;
+      if (ent && ent._observatorySectorId && typeof options.onSectorSelect === 'function') {
+        options.onSectorSelect(ent._observatorySectorId);
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+    clickHandler.setInputAction((movement) => {
+      const picked = viewer.scene.pick(movement.endPosition);
+      const ent = picked && picked.id ? picked.id : null;
+      viewer.scene.canvas.style.cursor = (ent && ent._observatorySectorId) ? 'pointer' : 'grab';
+    }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
   }
 
   syncVisibility();
@@ -2746,9 +2823,11 @@ export function mountCesiumEarth(el, options = {}) {
       const rect = viewer.canvas.getBoundingClientRect();
       return { x: rect.left + pt.x, y: rect.top + pt.y };
     },
+    flyToTarget,
     getDiagnostics,
     destroy() {
       disposed = true;
+      if (clickHandler) { clickHandler.destroy(); clickHandler = null; }
       if (!viewer.isDestroyed()) viewer.destroy();
       root.remove();
       creditDiv.remove();

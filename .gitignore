@@ -24,3 +24,6 @@ renders/
 # OS / editor clutter
 .DS_Store
 Thumbs.db
+
+# Generated synthetic seed datasets
+stack/seed/out/

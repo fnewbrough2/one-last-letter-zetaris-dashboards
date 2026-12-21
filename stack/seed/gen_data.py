@@ -218,16 +218,17 @@ print(f"global_delivery_sectors.parquet: {len(sectors)} rows, SUM(recipient_coun
 # 2. Source 1: Workshop ERP (PostgreSQL 16)
 WORKSHOPS = ["WS-NP01", "WS-NP02", "WS-NP03", "WS-NP04", "WS-NP05"]
 # Category-specific realistic operational profiles: (sku_share, target_lo, target_hi, stock_lo, stock_hi, demand_weight)
+# Calibrated so SUM(units_on_hand) across 2,400 SKUs x 5 workshops sits on the same scale as SUM(wish_list_intake.quantity) (~400k total).
 CATEGORY_PROFILES = {
-    "Plush & Teddy Bears":           (0.16, 1400, 3200, 1.04, 1.24, 1.75),  # High volume classic surplus
-    "Storybooks & Art Sets":         (0.14, 1100, 2700, 1.02, 1.22, 1.45),  # Abundant & ready
-    "Building Blocks & Models":      (0.13,  900, 2200, 0.72, 0.94, 1.42),  # Peak demand expedite
-    "Robotics & STEM Kits":          (0.12,  750, 1900, 0.64, 0.88, 1.32),  # Tight inventory expedite
-    "Board Games & Puzzles":         (0.12,  850, 2100, 0.90, 1.06, 1.12),  # Family favorite on track
-    "Bicycles & Snow Sleds":         (0.10,  550, 1500, 0.74, 0.95, 0.86),  # Seasonal surge watch
-    "Wooden Trains & Heritage Toys": (0.09,  450, 1300, 1.05, 1.26, 0.62),  # Handcrafted steady ready
-    "Musical Instruments":           (0.06,  280,  850, 0.76, 0.96, 0.42),  # Specialty watch
-    "Dolls & Playsets":              (0.08,  650, 1750, 0.94, 1.14, 0.84),  # Steady classic
+    "Plush & Teddy Bears":           (0.16, 32, 60, 1.06, 1.26, 1.75),  # High-volume classic surplus (~116% of demand)
+    "Storybooks & Art Sets":         (0.14, 26, 50, 1.04, 1.24, 1.45),  # Abundant & ready (~114% of demand)
+    "Building Blocks & Models":      (0.13, 25, 49, 0.76, 0.96, 1.42),  # Peak demand expedite (~86% of demand)
+    "Robotics & STEM Kits":          (0.12, 23, 46, 0.72, 0.92, 1.32),  # High-demand shortage / expedite (~82% of demand)
+    "Board Games & Puzzles":         (0.12, 20, 39, 0.89, 1.05, 1.12),  # Balanced / near parity (~97% of demand)
+    "Bicycles & Snow Sleds":         (0.10, 16, 32, 0.82, 1.00, 0.90),  # Seasonal surge shortage (~91% of demand)
+    "Wooden Trains & Heritage Toys": (0.08, 14, 28, 1.08, 1.28, 0.80),  # Handcrafted healthy surplus (~118% of demand)
+    "Musical Instruments":           (0.07, 15, 29, 0.87, 1.03, 0.82),  # Specialty tight / near parity (~95% of demand)
+    "Dolls & Playsets":              (0.08, 17, 33, 1.00, 1.18, 0.95),  # Healthy surplus classic (~109% of demand)
 }
 CATEGORIES = list(CATEGORY_PROFILES.keys())
 AGE_BANDS = ["0-2", "3-5", "6-8", "9-12", "13+"]
@@ -256,10 +257,10 @@ with open(os.path.join(OUT, "toy_inventory.csv"), "w", newline="") as f:
         _share, t_lo, t_hi, s_lo, s_hi, _dw = CATEGORY_PROFILES[cat]
         sku_factor = R.uniform(0.70, 1.35)
         for ws in WORKSHOPS:
-            target = max(120, int(R.randint(t_lo, t_hi) * sku_factor))
-            on_hand = max(60, int(target * R.uniform(s_lo, s_hi)))
+            target = max(8, int(R.randint(t_lo, t_hi) * sku_factor))
+            on_hand = max(4, int(target * R.uniform(s_lo, s_hi)))
             reserved = min(on_hand, int(on_hand * R.uniform(0.35, 0.85)))
-            reorder = int(target * 0.25)
+            reorder = max(2, int(target * 0.25))
             lu = (dt.datetime(2026, 12, 23, 12, 0, 0) - dt.timedelta(minutes=R.randint(0, 720))).strftime("%Y-%m-%d %H:%M:%S")
             w.writerow([sku_id, ws, tname, cat, age, on_hand, reserved, target, f"{wt:.3f}", reorder, lu])
             n_inv += 1

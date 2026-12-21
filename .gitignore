@@ -1,0 +1,26 @@
+# Environment & local secrets
+.env
+.env.local
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
+# Runtime logs, PIDs, and local QA captures
+*.log
+.logs/
+.pids/
+.qa/
+
+# Excluded media / render artifacts
+captures/
+renders/
+*.mp4
+*.mov
+*.srt
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db

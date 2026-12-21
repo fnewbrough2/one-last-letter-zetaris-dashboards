@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>North Pole Command Centre · Powered by Zetaris AI Data Harness</title>
+  <link rel="stylesheet" href="/app.css" />
+  <script src="/lib/echarts.min.js"></script>
+  <script src="/lib/echarts-gl.min.js"></script>
+</head>
+<body>
+<div id="npMasterBar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 18px;background:linear-gradient(90deg,#050d20,#0b1c3e,#050d20);border-bottom:1px solid rgba(230,194,120,0.34);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;font-size:12px;">
+  <a id="npMasterBackLink" href="http://localhost:8500" style="color:#f5d996;text-decoration:none;font-weight:600;letter-spacing:0.03em;">&larr; North Pole Master Dashboard</a>
+  <span id="npModePill" style="padding:3px 10px;border-radius:999px;font-weight:700;font-size:11px;letter-spacing:0.08em;color:#f6b84c;background:rgba(58,42,14,0.72);border:1px solid rgba(246,184,76,0.45);">CONNECTING…</span>
+</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Z</div>
+      <div>
+        <div class="brand-title">North Pole Command Centre</div>
+        <div class="brand-sub">
+          <span class="live-dot"></span>
+          <span>Powered by Zetaris AI Data Harness · 5 live data sources queried in place · SYNTHETIC</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Views">
+      <button class="nav-tab active" data-tab="command">Command &amp; Globe</button>
+      <button class="nav-tab" data-tab="governance">Zero Trust &amp; Governance</button>
+      <button class="nav-tab" data-tab="architecture">Architecture &amp; Provenance</button>
+    </nav>
+
+    <div class="controls">
+      <div class="persona-switcher" title="Switch live Zetaris Zero Trust persona">
+        <button class="persona-btn active" data-persona="santa">Santa Claus</button>
+        <button class="persona-btn" data-persona="mrs_claus">Mrs. Claus</button>
+        <button class="persona-btn" data-persona="nav_elf">Sleigh Nav Elf</button>
+      </div>
+      <button id="btnBlizzard" class="btn btn-blizzard" title="Publish live Northern Europe blizzard batch to Kafka">
+        ❄ Fire Blizzard
+      </button>
+      <button id="btnElves" class="btn btn-elves" title="Open Ask the Elves (Grok Bot via SpaceXSI partnership)">
+        ✨ Ask the Elves
+      </button>
+      <button id="btnAudit" class="btn btn-audit" title="Open live Zetaris Audit Trail">
+        🛡 Audit Trail
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="scopeBanner" class="scope-banner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="personaBadge" class="pill pill-gold">FULL CLEARANCE</span>
+        <strong id="personaLabel">Santa Claus</strong>
+        <span id="personaRole" class="mono" style="color:var(--teal);font-size:11.5px;">NP_SANTA_CLAUS</span>
+        <span id="personaScope" style="color:var(--text-muted);">Global · All 12 Regions · Unmasked Clear Access</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="blizzardPill" class="pill pill-emerald">CORRIDOR NOMINAL</span>
+        <span id="lastSync" class="mono" style="font-size:11px;color:var(--text-muted);">Syncing live...</span>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-gold">
+        <div>
+          <div class="kpi-label">Global Recipients (S3 Route Cache)</div>
+          <div id="kpiRecipients" class="kpi-val">—</div>
+          <div id="kpiRecipientsSub" class="kpi-sub">5,000 delivery zones · 195 countries</div>
+        </div>
+        <div id="gaugeRecipients" class="kpi-gauge"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Governed Drill-Down Households</div>
+          <div id="kpiHouseholds" class="kpi-val">—</div>
+          <div id="kpiHouseholdsSub" class="kpi-sub">recipient_delivery_manifest · Unified Semantic Layer</div>
+        </div>
+        <div id="gaugeHouseholds" class="kpi-gauge"></div>
+      </div>
+
+      <div class="kpi-card kpi-crimson">
+        <div>
+          <div class="kpi-label">Live Kafka Telemetry &amp; Alerts</div>
+          <div id="kpiAlerts" class="kpi-val">—</div>
+          <div id="kpiAlertsSub" class="kpi-sub">Connecting to Kafka 3.9.1 stream...</div>
+        </div>
+        <div id="gaugeAlerts" class="kpi-gauge"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Workshop Build &amp; Nice Readiness</div>
+          <div id="kpiReadiness" class="kpi-val">—</div>
+          <div id="kpiReadinessSub" class="kpi-sub">Elves on shift · Nice households %</div>
+        </div>
+        <div id="gaugeReadiness" class="kpi-gauge"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: Command & Globe -->
+    <section id="tab-command" class="tab-pane active">
+      <div class="command-top">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span>Live 3D Sleigh Globe &amp; Blizzard Re-Route</span>
+              <span id="globeScopePill" class="pill pill-teal">GLOBAL · 12 REGIONS</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="globeLatency" class="card-meta">Unified Semantic Layer readiness</span>
+              <div class="mode-toggle">
+                <button class="mode-btn active" data-globe="3d">3D Globe</button>
+                <button class="mode-btn" data-globe="2d">2D Map</button>
+              </div>
+            </div>
+          </div>
+          <div class="globe-wrap">
+            <div class="globe-overlay-tl" id="blizzardCorridorPills"></div>
+            <div id="globeChart"></div>
+            <div class="globe-overlay-bl">
+              <span><i class="legend-dot" style="background:#F5C542;"></i>Primary Sleigh Arc</span>
+              <span><i class="legend-dot" style="background:#38BDF8;"></i>ALT-B Bypass Arc</span>
+              <span><i class="legend-dot" style="background:#EF4444;"></i>Blizzard Alert Sector</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Live Kafka Telemetry Ribbon</div>
+            <span id="kafkaLatency" class="card-meta">Kafka 3.9.1</span>
+          </div>
+          <div class="kafka-col">
+            <div id="kafkaChart"></div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);display:flex;justify-content:space-between;">
+              <span>Latest Weather Alerts Stream</span>
+              <span id="wxStreamCount" class="mono" style="color:var(--teal);">—</span>
+            </div>
+            <div id="alertFeed" class="alert-feed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="command-bottom">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Workshop Bottlenecks (Cross-Engine PG 16 ⋈ MySQL 8.4)</div>
+            <span id="workshopLatency" class="card-meta">Query-in-place join</span>
+          </div>
+          <div id="workshopContainer" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Regional Command Readiness (Unified Semantic Layer: north_pole_command_summary)</div>
+            <span id="regionsLatency" class="card-meta">4 live sources queried in place</span>
+          </div>
+          <div id="regionsChart" class="chart-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Zero Trust & Governance -->
+    <section id="tab-governance" class="tab-pane">
+      <div class="policy-grid" id="policyGrid"></div>
+
+      <div class="raw-test-bar">
+        <div>
+          <div style="font-weight:700;font-size:13px;color:#fff;">Deny-by-Default Proof: Direct Raw S3 Parquet Access</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+            Tests <span class="mono" style="color:var(--teal);">SELECT COUNT(*) FROM NP_NAUGHTY_NICE_S3.recipient_behaviour</span> under the active persona.
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="rawTestResult" style="font-size:12px;color:var(--text-muted);">Click to test live against Zetaris</div>
+          <button id="btnTestRaw" class="btn">🔒 Test Raw Table Access</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span>Governed Unified Semantic Layer View: recipient_delivery_manifest</span>
+            <span id="govRowPill" class="pill pill-teal">—</span>
+            <span id="govColPill" class="pill pill-purple">—</span>
+            <span id="govHidePill" class="pill pill-crimson" style="display:none;">—</span>
+          </div>
+          <span id="govLatency" class="card-meta">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="govTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Architecture & Provenance -->
+    <section id="tab-architecture" class="tab-pane">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-head">
+          <div class="card-title">Zetaris AI Data Harness · Live North Pole Architecture</div>
+          <span class="pill pill-purple">5 live sources in this demo · 88 connectors platform-wide</span>
+        </div>
+        <div class="arch-stack">
+          <div class="arch-layer" style="border-color:rgba(245,197,66,0.4);">
+            <div class="arch-layer-title" style="color:var(--gold);">1. Governed Access Layer (Query in Place · No New Pipelines)</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;">
+              <span class="pill pill-gold">North Pole Command Centre (ECharts 3D)</span>
+              <span class="pill pill-purple">Ask the Elves · Grok Bot (via SpaceXSI partnership)</span>
+              <span class="pill pill-teal">BI / SQL Clients (JDBC / REST)</span>
+              <span class="pill pill-emerald">Personas: NP_SANTA_CLAUS · NP_MRS_CLAUS_OPS · NP_SLEIGH_NAV_ELF</span>
+            </div>
+          </div>
+
+          <div class="arch-pillars">
+            <div class="arch-pillar">
+              <div class="arch-layer-title">2A. Unified Semantic Layer</div>
+              <div style="font-size:12px;color:#E2E8F0;line-height:1.55;">
+                <strong>Business Definitions &amp; Data Catalog:</strong> <span class="mono" style="color:var(--teal);">north_pole_command_summary</span>, <span class="mono" style="color:var(--teal);">sleigh_sector_readiness</span>, <span class="mono" style="color:var(--teal);">recipient_delivery_manifest</span>.<br/>
+                <strong>Zero Trust Governance, Security &amp; Audit:</strong> Deny-by-default roles, CBAC row filter (<span class="mono">NORTH_ATLANTIC</span>), column <span class="mono">MASK</span> / <span class="mono">DENY</span> / <span class="mono">HIDE</span>, and attributed <span class="mono">/api/proxy/audit/logs</span>.
+              </div>
+            </div>
+            <div class="arch-pillar" style="border-color:rgba(56,189,248,0.45);">
+              <div class="arch-layer-title">2B. Query Director</div>
+              <div style="font-size:12px;color:#E2E8F0;line-height:1.55;">
+                <strong>Intelligent Routing &amp; Pushdown:</strong> Routes SQL to the best, most cost-efficient engine across JDBC, S3 Parquet, and Kafka streaming aggregations on local Spark (<span class="mono">zetaris-driver-1</span>); platform supports Spark + Presto routing.<br/>
+                <strong>In-Place Execution:</strong> Joins PostgreSQL 16 ⋈ MySQL 8.4 ⋈ RustFS S3 Parquet ⋈ Kafka 3.9.1 with zero data movement.
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-layer">
+            <div class="arch-layer-title">3. Five Live Data Sources (SYNTHETIC · Local Docker Stack)</div>
+            <div class="arch-sources">
+              <div class="arch-source">
+                <div class="arch-source-name">① PostgreSQL 16</div>
+                <div class="arch-source-meta">Workshop ERP · 12k toys, 60k shifts, 40k queues</div>
+              </div>
+              <div class="arch-source">
+                <div class="arch-source-name">② MySQL 8.4</div>
+                <div class="arch-source-meta">Regional Post · 1,200 hubs (195 countries), 320k wishes</div>
+              </div>
+              <div class="arch-source">
+                <div class="arch-source-name">③ RustFS S3 Parquet</div>
+                <div class="arch-source-meta">Naughty &amp; Nice Registry · 250k governed rows</div>
+              </div>
+              <div class="arch-source">
+                <div class="arch-source-name">④ Apache Kafka 3.9.1</div>
+                <div class="arch-source-meta">Live Sleigh Telemetry &amp; Blizzard Alerts streams</div>
+              </div>
+              <div class="arch-source">
+                <div class="arch-source-name">⑤ RustFS S3 Parquet</div>
+                <div class="arch-source-meta">Route Cache · 5,000 zones (2.1B) &amp; 252k waypoints</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Live SQL Query Provenance Feed (Executed Against Zetaris 2.4.3.1)</div>
+          <button id="btnRefreshProv" class="btn" style="padding:4px 10px;font-size:11px;">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="provTable">
+            <thead>
+              <tr>
+                <th>Time</th><th>Role</th><th>Tag</th><th>Latency</th><th>Rows</th><th>Status</th><th>Live SQL</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ask the Elves Slide-Over Panel -->
+  <aside id="elvesDrawer" class="drawer" aria-label="Ask the Elves">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">
+          <span>✨ Ask the Elves</span>
+          <span class="pill pill-purple">Grok Bot · SpaceXSI</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Live governed Zetaris SQL · Zero terminal · Zero mocked answers</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="btnRunAllElves" class="btn" style="padding:5px 9px;font-size:11px;border-color:rgba(245,197,66,0.45);color:var(--gold);">▶ Run All 3</button>
+        <button id="btnCloseElves" class="btn" style="padding:5px 9px;font-size:11px;">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div id="elfSelector" class="elf-selector"></div>
+      <div id="elfQuestions" class="elf-q-list"></div>
+      <form id="elfForm" class="elf-input-row">
+        <input id="elfInput" class="elf-input" type="text" placeholder="Ask this Elf a live question about Zetaris data..." />
+        <button type="submit" class="btn btn-elves" style="padding:6px 12px;">Ask</button>
+      </form>
+      <div id="elfFeed" class="elf-feed"></div>
+    </div>
+  </aside>
+
+  <!-- Live Dark-Navy Audit Trail Drawer -->
+  <aside id="auditDrawer" class="drawer" aria-label="Live Zetaris Audit Trail">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">
+          <span>🛡 Live Zetaris Audit Trail</span>
+          <span id="auditTotalPill" class="pill pill-teal">—</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Attributed per persona via /api/proxy/audit/logs</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="btnRefreshAudit" class="btn" style="padding:5px 9px;font-size:11px;">↻</button>
+        <button id="btnCloseAudit" class="btn" style="padding:5px 9px;font-size:11px;">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div id="auditSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+      <div id="auditFilters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <div id="auditList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

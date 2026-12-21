@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peppermint Workshop &amp; Enchanted Privacy Ledger | One Last Letter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23d4af37'/><text x='16' y='21' text-anchor='middle' font-size='14' font-weight='bold' fill='%23091024'>NP</text></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="shell" class="observatory-shell">
+    <svg id="observatoryBackdrop" class="obs-backdrop" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="obsCandleGlow" cx="50%" cy="100%" r="68%">
+          <stop offset="0%" stop-color="#D7AD74" stop-opacity="0.18"/>
+          <stop offset="42%" stop-color="#97663C" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#061437" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="obsZenithGlow" cx="22%" cy="6%" r="55%">
+          <stop offset="0%" stop-color="#1E3F8A" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#061437" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#obsZenithGlow)"/>
+      <rect width="1920" height="1080" fill="url(#obsCandleGlow)"/>
+      <g fill="none" stroke="#D7AD74" stroke-opacity="0.08" stroke-width="1">
+        <circle cx="960" cy="540" r="460"/>
+        <circle cx="960" cy="540" r="680" stroke-dasharray="6 10"/>
+        <circle cx="960" cy="540" r="900"/>
+      </g>
+      <g fill="#F7E4C0" fill-opacity="0.45">
+        <circle cx="110" cy="72" r="1.4"/><circle cx="284" cy="44" r="1.1"/><circle cx="490" cy="88" r="1.3"/>
+        <circle cx="712" cy="36" r="1.0"/><circle cx="1120" cy="52" r="1.5"/><circle cx="1390" cy="40" r="1.1"/>
+        <circle cx="1640" cy="78" r="1.4"/><circle cx="1830" cy="46" r="1.2"/><circle cx="1880" cy="210" r="1.1"/>
+        <circle cx="42" cy="340" r="1.2"/><circle cx="1890" cy="490" r="1.3"/><circle cx="66" cy="780" r="1.1"/>
+        <circle cx="1862" cy="820" r="1.4"/><circle cx="920" cy="24" r="1.2"/><circle cx="1510" cy="18" r="1.0"/>
+      </g>
+    </svg>
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="station-emblem" aria-hidden="true">NP</div>
+        <div class="brand-text">
+          <div id="brandTitle" class="brand-title">NORTH POLE OBSERVATORY · PEPPERMINT WORKSHOP GAUGE</div>
+          <div id="brandSub" class="brand-sub">Unified Semantic Layer · Query Director · Read-Only Data Virtualization</div>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span id="provenanceBadge" class="pill pill-amber">REHEARSAL · ILLUSTRATIVE</span>
+        <span class="pill pill-brass">READ-ONLY</span>
+        <span class="pill pill-navy">QUERIED IN PLACE · PUSH DOWN TO SOURCES</span>
+      </div>
+    </header>
+
+    <nav id="controlRail" class="control-rail" aria-label="Prop Controls">
+      <div class="control-group">
+        <span class="ctrl-label">SCENE</span>
+        <button id="btnViewWorkshop" class="ctrl-btn active" type="button">04 · Peppermint Workshop</button>
+        <button id="btnViewLedger" class="ctrl-btn" type="button">05 · Enchanted Privacy Ledger</button>
+      </div>
+      <div class="control-group">
+        <span class="ctrl-label">SOURCE</span>
+        <button id="btnSrcRehearsal" class="ctrl-btn active" type="button">Rehearsal</button>
+        <button id="btnSrcLive" class="ctrl-btn" type="button">Live Zetaris</button>
+      </div>
+      <div id="workshopControls" class="control-group">
+        <span class="ctrl-label">CATEGORY</span>
+        <div id="categoryButtons" class="btn-strip"></div>
+      </div>
+      <div id="ledgerControls" class="control-group hidden">
+        <span class="ctrl-label">ROLE</span>
+        <button class="ctrl-btn role-btn" data-role="santa" type="button">NP_SANTA_CLAUS</button>
+        <button class="ctrl-btn role-btn" data-role="mrs_claus" type="button">NP_MRS_CLAUS_OPS</button>
+        <button class="ctrl-btn role-btn" data-role="nav_elf" type="button">NP_SLEIGH_NAV_ELF</button>
+        <button id="btnAuditToggle" class="ctrl-btn" type="button">Audit Trail</button>
+      </div>
+    </nav>
+
+    <!-- SCENE 04: THE PEPPERMINT WORKSHOP GAUGE -->
+    <main id="viewWorkshop" class="stage-grid workshop-grid">
+      <section class="panel hero-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">SCENE 04 · CROSS-ENGINE VIRTUALIZATION (POSTGRESQL 16 × MYSQL 8.4)</div>
+            <h1 class="panel-title">The Peppermint Workshop Gauge</h1>
+          </div>
+          <div class="legend-row">
+            <span class="legend-chip"><i class="swatch swatch-mint"></i>Stock · PostgreSQL 16</span>
+            <span class="legend-chip"><i class="swatch swatch-crimson"></i>Demand · MySQL 8.4</span>
+            <span class="legend-chip"><i class="swatch swatch-unknown"></i>Missing Stock = UNKNOWN</span>
+          </div>
+        </div>
+
+        <div class="gauge-stage">
+          <div class="gauge-y-axis" aria-hidden="true">
+            <span id="yTick4">200k</span>
+            <span id="yTick3">150k</span>
+            <span id="yTick2">100k</span>
+            <span id="yTick1">50k</span>
+            <span id="yTick0">0</span>
+          </div>
+          <div class="gauge-canvas">
+            <div class="grid-lines" aria-hidden="true">
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line baseline"></div>
+            </div>
+            <div id="peppermintBars" class="bars-row" role="list" aria-label="Stock versus demand by category"></div>
+          </div>
+        </div>
+
+        <div class="receipt-bar">
+          <div class="receipt-left">
+            <span class="receipt-tag">VIRTUALIZATION RECEIPT</span>
+            <span id="workshopJoinNote" class="receipt-text">Pre-aggregated by sku_id on both sides before FULL OUTER JOIN (zero fan-out)</span>
+          </div>
+          <div class="receipt-right">
+            <span id="workshopLatency" class="mono-metric">84.2 ms</span>
+            <span class="receipt-sep">·</span>
+            <span class="mono-metric">Query Director Pushdown</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-stack">
+        <section id="theoCard" class="panel theo-panel tone-mint">
+          <div class="theo-top">
+            <div>
+              <div class="panel-kicker">WORKSHOP FOREMAN · THEO CALLOWAY</div>
+              <div id="theoCategory" class="theo-cat">All Categories</div>
+            </div>
+            <div id="theoStateBadge" class="state-badge badge-mint">SURPLUS</div>
+          </div>
+          <div class="theo-metrics">
+            <div class="mini-stat">
+              <span class="mini-label">PG STOCK</span>
+              <span id="theoStockVal" class="mini-val mono-num">—</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">MYSQL DEMAND</span>
+              <span id="theoDemandVal" class="mini-val mono-num">—</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">NET GAP / COV</span>
+              <span id="theoGapVal" class="mini-val mono-num">—</span>
+            </div>
+          </div>
+          <blockquote id="theoQuote" class="theo-quote"></blockquote>
+        </section>
+
+        <section class="panel telemetry-panel">
+          <div class="panel-kicker">LIVE OPERATIONAL TELEMETRY · 2 VIRTUALIZED ENGINES</div>
+          <div class="tele-grid">
+            <div class="tele-card">
+              <div class="tele-title">Build Queues <span class="engine-tag pg">PG 16</span></div>
+              <div id="teleQueuesMain" class="tele-big mono-num">23 Active</div>
+              <div id="teleQueuesSub" class="tele-sub">3 blocked · 112.4k / 148.6k built</div>
+            </div>
+            <div class="tele-card">
+              <div class="tele-title">Elf Shifts <span class="engine-tag pg">PG 16</span></div>
+              <div id="teleShiftsMain" class="tele-big mono-num">412 On Shift</div>
+              <div id="teleShiftsSub" class="tele-sub">94.8k units · 0.4% defect rate</div>
+            </div>
+            <div class="tele-card">
+              <div class="tele-title">Regional Mail Hubs <span class="engine-tag my">MySQL 8.4</span></div>
+              <div id="teleHubsMain" class="tele-big mono-num">24 Online</div>
+              <div id="teleHubsSub" class="tele-sub">1.84M letters today · 41.2k backlog</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel architecture-plaque">
+          <div class="panel-kicker">UNIFIED SEMANTIC LAYER · QUERY DIRECTOR</div>
+          <div class="arch-note">
+            <strong>Queried in place with push down to sources:</strong> PostgreSQL 16 (<code>NP_WORKSHOP_ERP</code>) and MySQL 8.4 (<code>NP_POST_OFFICES</code>) are pre-aggregated by <code>sku_id</code> at source before joining. Zetaris supports <strong>88 connectors</strong> across the enterprise; this scene queries 2 live engines in place.
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- SCENE 05: THE ENCHANTED PRIVACY LEDGER -->
+    <main id="viewLedger" class="stage-grid ledger-grid hidden">
+      <section class="panel ledger-hero">
+        <div class="ledger-top-strip">
+          <div class="role-strip" id="roleCards">
+            <div class="role-card active" data-role="santa">
+              <div class="role-name">NP_SANTA_CLAUS</div>
+              <div class="role-desc">12 Regions · Clear · 15/15 Cols</div>
+            </div>
+            <div class="role-card" data-role="mrs_claus">
+              <div class="role-name">NP_MRS_CLAUS_OPS</div>
+              <div class="role-desc">12 Regions · Notes Masked · Score Denied</div>
+            </div>
+            <div class="role-card" data-role="nav_elf">
+              <div class="role-name">NP_SLEIGH_NAV_ELF</div>
+              <div class="role-desc">NORTH_ATLANTIC · PII Masked · 12/15 Cols</div>
+            </div>
+          </div>
+
+          <div class="odometer-box">
+            <div class="odo-label">VISIBLE MANIFEST ROWS</div>
+            <div id="rowOdometer" class="odo-value mono-num">250,000</div>
+            <div id="rowScopeSub" class="odo-sub">12 / 12 Sector Groups · Global</div>
+          </div>
+
+          <div id="rawProbeStamp" class="raw-stamp stamp-allowed">
+            <div class="stamp-kicker">RAW S3 PARQUET PROBE</div>
+            <div id="rawProbeTitle" class="stamp-title">ALLOWED · HTTP 200</div>
+            <div class="stamp-sub">NP_NAUGHTY_NICE_S3.recipient_behaviour</div>
+          </div>
+        </div>
+
+        <div class="manifest-wrap">
+          <div class="manifest-header">
+            <div>
+              <span class="panel-kicker">GOVERNED UNIFIED SEMANTIC LAYER VIEW</span>
+              <span class="manifest-view-name">lightning.metastore.northpole_gov.command.recipient_delivery_manifest</span>
+            </div>
+            <div class="manifest-badges">
+              <span id="colCountPill" class="mini-pill">15 / 15 COLUMNS</span>
+              <span id="cacheWipePill" class="mini-pill pill-ok">CACHE ISOLATED</span>
+            </div>
+          </div>
+
+          <div class="ledger-table-frame">
+            <table class="ledger-table" aria-label="Governed Recipient Delivery Manifest">
+              <thead>
+                <tr>
+                  <th>household_id</th>
+                  <th>sector_group</th>
+                  <th>route_id</th>
+                  <th id="thName">recipient_name</th>
+                  <th id="thAddr">street_address</th>
+                  <th id="thScore">nice_score</th>
+                  <th id="thNotes">behaviour_notes</th>
+                  <th id="thFlag">naughty_flag</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTbody"></tbody>
+            </table>
+            <div id="rowFilterFooter" class="row-filter-footer hidden">
+              <span class="rff-dot"></span>
+              <span class="rff-label">QUERY DIRECTOR ROW FILTER ACTIVE</span>
+              <span class="rff-sep">·</span>
+              <span id="rowFilterText" class="rff-text">225,000 non-NORTH_ATLANTIC rows pruned at source · 25,000 visible · queried in place</span>
+            </div>
+          </div>
+        </div>
+
+        <section id="trendCard" class="trend-card" aria-label="Naughty vs Nice Children 12-Month Trend">
+          <div class="trend-head">
+            <div class="trend-head-left">
+              <div class="panel-kicker">GLOBAL AGGREGATE TELEMETRY · 2.10B REGISTERED RECIPIENTS</div>
+              <h2 class="trend-title">Naughty vs. Nice Children · 12-Month Trend</h2>
+            </div>
+            <div class="trend-pills">
+              <span id="trendPiiBadge" class="mini-pill pill-gold">AGGREGATE TREND · ZERO HOUSEHOLD PII</span>
+              <span id="trendNavPolicyPill" class="mini-pill pill-policy-lock hidden">ZERO TRUST POLICY · ROW-LEVEL SPLIT WITHHELD FOR NAV ROLE</span>
+            </div>
+          </div>
+
+          <div class="trend-legend-strip">
+            <div class="trend-stat-pill stat-nice">
+              <span class="stat-dot dot-nice"></span>
+              <span class="stat-name">NICE CHILDREN</span>
+              <strong id="trendNiceVal" class="stat-val mono-num">1.62B</strong>
+              <span id="trendNiceDelta" class="stat-delta nice-delta">77.1% · +0M YTD</span>
+            </div>
+            <div class="trend-stat-pill stat-naughty">
+              <span class="stat-dot dot-naughty"></span>
+              <span class="stat-name">NAUGHTY CHILDREN</span>
+              <strong id="trendNaughtyVal" class="stat-val mono-num">480M</strong>
+              <span id="trendNaughtyDelta" class="stat-delta naughty-delta">22.9% · 0M YTD</span>
+            </div>
+            <div class="trend-month-badge">
+              <span class="month-kicker">CHECKPOINT</span>
+              <strong id="trendCurMonth" class="month-val mono-num">JAN</strong>
+              <span class="month-range">JAN → DEC</span>
+            </div>
+          </div>
+
+          <div class="trend-chart-wrap">
+            <svg id="trendSvg" class="trend-svg" viewBox="0 0 1180 258" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated Naughty vs Nice Children Line Chart"></svg>
+          </div>
+        </section>
+
+        <div class="receipt-bar">
+          <div class="receipt-left">
+            <span class="receipt-tag">ZERO TRUST POLICY</span>
+            <span id="ledgerPolicyLine" class="receipt-text">Row Filter: None · Mask: None · Deny: None · Hide: None</span>
+          </div>
+          <div class="receipt-right">
+            <span id="ledgerLatency" class="mono-metric">62.5 ms</span>
+            <span class="receipt-sep">·</span>
+            <span class="mono-metric">sector_group projected</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-stack">
+        <section id="niceCard" class="panel nice-panel">
+          <div class="panel-kicker">GOVERNED DENOMINATOR · CLASSIFIED HOUSEHOLDS</div>
+          <div id="niceContent" class="nice-body">
+            <div class="nice-pct-row">
+              <div class="nice-big-stat">
+                <span class="nice-lbl">NICE</span>
+                <span id="nicePctVal" class="nice-pct mint mono-num">97.1%</span>
+                <span id="niceCntVal" class="nice-cnt mono-num">236,840</span>
+              </div>
+              <div class="nice-big-stat right">
+                <span class="nice-lbl">NAUGHTY</span>
+                <span id="naughtyPctVal" class="nice-pct scarlet mono-num">2.9%</span>
+                <span id="naughtyCntVal" class="nice-cnt mono-num">7,160</span>
+              </div>
+            </div>
+            <div class="split-track">
+              <div id="niceBarFill" class="split-fill-nice" style="width: 97.1%"></div>
+            </div>
+            <div id="niceMetaLine" class="nice-meta">D = 244,000 classified · 6,000 pending shown separately</div>
+          </div>
+          <div id="niceShutter" class="card-shutter">
+            <div class="shutter-crest">WITHHELD BY ZERO TRUST POLICY</div>
+            <div class="shutter-sub">nice_score denied · complementary counts suppressed</div>
+          </div>
+        </section>
+
+        <section class="panel policy-matrix-panel">
+          <div class="panel-kicker">ACTIVE ROLE ENFORCEMENT MATRIX</div>
+          <dl class="policy-dl">
+            <div><dt>Row Filter (CBAC)</dt><dd id="polRowFilter">None</dd></div>
+            <div><dt>Column Mask</dt><dd id="polMask">None</dd></div>
+            <div><dt>Column Deny</dt><dd id="polDeny">None</dd></div>
+            <div><dt>Column Hide</dt><dd id="polHide">None</dd></div>
+          </dl>
+        </section>
+
+        <section id="auditPanel" class="panel audit-panel">
+          <div class="audit-head">
+            <div class="panel-kicker">BACKSTAGE AUDIT LEDGER · /api/proxy/audit/logs</div>
+            <span id="auditCountBadge" class="mini-pill">148 EVENTS</span>
+          </div>
+          <ul id="auditList" class="audit-list"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+<a id="npWlMasterPill" href="http://localhost:8500" style="position:fixed;top:12px;right:14px;z-index:9999;padding:6px 12px;border-radius:999px;background:rgba(5,13,32,0.85);border:1px solid rgba(230,194,120,0.45);color:#f5d996;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;font-size:12px;font-weight:600;text-decoration:none;">&larr; Master</a>
+<script>fetch("/health").then(r=>r.json()).then(d=>{if(d&&d.master_url)document.getElementById("npWlMasterPill").href=d.master_url;}).catch(()=>{});</script>
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('mode')==='prop'){var e=document.getElementById('npWlMasterPill');if(e)e.style.display='none';}})();<\/script>
+</body>
+</html>

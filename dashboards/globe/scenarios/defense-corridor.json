@@ -1,0 +1,54 @@
+{
+  "id": "defense-corridor",
+  "label": "Defense Corridor",
+  "defaultTheme": "tactical",
+  "defaultIcon": "airplane",
+  "pageTitle": "Zetaris Mission Control · Joint Maritime & Air Corridor Command",
+  "emblem": "JC",
+  "brandTitle": "ZETARIS MISSION CONTROL · JOINT MARITIME & AIR CORRIDOR COMMAND",
+  "brandSub": "Tactical Corridor Routing · Powered by Zetaris Unified Semantic Layer, Query Director & Kafka",
+  "earthHeader": "3D GIUK & North Atlantic Tactical Corridor Globe",
+  "calloutId": "CORRIDOR-07 · TACTICAL ROUTING",
+  "role": "JOINT_OPS_CLEARANCE_L2",
+  "personaDetail": "Corridor telemetry only · Classified payload & crew metadata masked",
+  "virtualizedJoinSources": [
+    "Kafka Sensor Stream",
+    "S3 Parquet Corridor Cache"
+  ],
+  "execution": "Unified Semantic Layer · Query Director (Query in Place · Pushdown)",
+  "receiptHeading": "Governed Virtualization Receipt",
+  "logHeading": "Governed Tactical Event & Provenance Log",
+  "beacons": {
+    "virtualizationLive": "ZETARIS VIRTUALIZATION · LIVE",
+    "virtualizationEngaged": "QUERY DIRECTOR · ENGAGED",
+    "privacyActive": "CLEARANCE L2 · ENFORCED",
+    "bypassCleared": "NORTHERN CORRIDOR · CLEARED"
+  },
+  "phases": {
+    "watch": {
+      "sectorTitle": "GIUK & North Atlantic Corridor Watch",
+      "sectorBadge": "NOMINAL · CLEAR",
+      "corridorLine": "Primary Transit: Nuuk → St. John's → Edinburgh (Corridor Alpha)",
+      "calloutRoute": "Primary: Nuuk → St. John's → Edinburgh",
+      "conditions": "Nominal · Sensor Grid Online"
+    },
+    "storm": {
+      "sectorTitle": "Severity-5 Maritime & Air Denial Zone",
+      "sectorBadge": "SEV-5 · THREAT",
+      "corridorLine": "Hazard Active over Primary Transit · Duplicate Sensor Guard Armed",
+      "calloutRoute": "Denied: Nuuk → St. John's → Edinburgh (Sev-5)"
+    },
+    "bypass": {
+      "sectorTitle": "Authorized Tactical Bypass · ALT-B",
+      "sectorBadge": "CORRIDOR · ALT-B",
+      "corridorLine": "Authorized Transit ALT-B: Nuuk → Reykjavik → Edinburgh (Unified Semantic Layer + S3 Parquet)",
+      "calloutRoute": "ALT-B Transit: Nuuk → Reykjavik → Edinburgh"
+    },
+    "hold": {
+      "sectorTitle": "HOLD AUTHORIZED · NO CORRIDOR",
+      "sectorBadge": "HOLD · FAIL-CLOSED",
+      "corridorLine": "CORRIDOR CACHE STALE / CONFLICTING TRACK — FAIL-CLOSED · Unified Semantic Layer + Query Director blocked unverified reroute · Classified metadata masked",
+      "calloutRoute": "HOLD AT NUUK · FAIL-CLOSED (No Verified Corridor)"
+    }
+  }
+}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Observatory · One Last Letter — Master Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2308152e%27/%3E%3Ctext x=%2732%27 y=%2745%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27%23f7dfa3%27%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-photo"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-aurora"></div>
+    <canvas id="snowCanvas"></canvas>
+  </div>
+
+  <div class="page-shell">
+    <!-- Top Status & Navigation Ribbon -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <div class="star-crest" aria-hidden="true">✦</div>
+        <div>
+          <div class="brand-kicker">ONE LAST LETTER · NORTH POLE OBSERVATORY</div>
+          <h1 class="brand-title">North Pole Master Dashboard</h1>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <div id="globalModePill" class="mode-pill is-rehearsal">
+          <span class="pulse-dot"></span>
+          <span id="globalModeText">CHECKING SERVICES…</span>
+        </div>
+        <button id="openSqlDrawerBtn" class="gold-btn" type="button">
+          Inspect Live SQL
+        </button>
+        <button id="refreshStatusBtn" class="ghost-btn" type="button" title="Refresh service health">
+          ↻ Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Mission Strip -->
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">ZETARIS AI DATA HARNESS · DATA VIRTUALIZATION SHOWCASE</div>
+        <h2>One Christmas Eve Mission. Five Live Data Sources. Queried in Place.</h2>
+        <p>
+          Step inside the North Pole Observatory from <em>One Last Letter</em>. Every station below connects through
+          <strong>Query Director</strong> and the <strong>Unified Semantic Layer</strong>—routing queries to the best,
+          most cost-efficient engine with push down to sources across PostgreSQL, MySQL, S3/RustFS Parquet, and Apache Kafka.
+        </p>
+      </div>
+
+      <div class="kpi-grid" aria-label="North Pole Mission KPIs">
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiDeliveries">2.1B</div>
+          <div class="kpi-label">Christmas Eve Deliveries</div>
+          <div class="kpi-sub">Global mission scale</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiRegions">12</div>
+          <div class="kpi-label">Global Regions</div>
+          <div class="kpi-sub">Unified Semantic Layer rollup</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiSources">5</div>
+          <div class="kpi-label">Live Data Sources</div>
+          <div class="kpi-sub">PG · MySQL · S3 Parquet · Kafka</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpiConnectors">88</div>
+          <div class="kpi-label">Platform Connectors</div>
+          <div class="kpi-sub">Enterprise data virtualization</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Service Health Strip -->
+    <section class="health-strip" aria-label="Live Service Health">
+      <span class="health-strip-label">STATION TELEMETRY</span>
+      <div class="health-pills" id="healthPills">
+        <span class="svc-pill" data-svc="globe"><span class="dot"></span>3D Globe :8528</span>
+        <span class="svc-pill" data-svc="command_centre"><span class="dot"></span>Command Centre :8510</span>
+        <span class="svc-pill" data-svc="workshop"><span class="dot"></span>Workshop &amp; Ledger :8529</span>
+        <span class="svc-pill" data-svc="storm_console"><span class="dot"></span>Storm Console :8540</span>
+        <span class="svc-pill" data-svc="zetaris"><span class="dot"></span>Zetaris Engine :3000</span>
+      </div>
+      <span class="health-ts" id="healthTs">Polling…</span>
+    </section>
+
+    <!-- Character-Anchored Sub-Dashboard Cards -->
+    <section class="stations-section">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">CLICKABLE OBSERVATORY STATIONS</div>
+          <h3>Choose Your Crew Station</h3>
+        </div>
+        <p class="section-note">
+          Each station runs standalone right out of the box in Rehearsal Preview, and upgrades automatically to Live Zetaris once your local Docker stack is running.
+        </p>
+      </div>
+
+      <div class="station-grid">
+        <!-- 1. Mrs. Claus — 3D Globe -->
+        <article class="station-card" data-station="globe">
+          <div class="card-filigree"></div>
+          <div class="card-top">
+            <div class="portrait-ring">
+              <img src="./assets/mrs_claus.webp" alt="Mrs. Claus at the Global Observatory" loading="lazy" />
+            </div>
+            <div class="character-meta">
+              <span class="station-num" id="port-globe">STATION 01 · :8528</span>
+              <h4 class="character-name">Mrs. Claus</h4>
+              <div class="character-role">Director of Global Observatory</div>
+            </div>
+            <span class="card-status-pill" id="badge-globe">CHECKING</span>
+          </div>
+          <h5 class="station-title">Global Observatory 3D Mission Control</h5>
+          <p class="station-desc">
+            Interactive 3D Crystal Earth Globe featuring the December-24 snowy Arctic Earth, real-time North Atlantic storm reroute arcs, and 12-region Unified Semantic Layer rollup.
+          </p>
+          <div class="station-tags">
+            <span>CesiumJS + Three.js</span>
+            <span>Real-Time Reroute</span>
+            <span>12 Regions</span>
+          </div>
+          <div class="card-actions">
+            <a id="link-globe" class="launch-btn" href="http://localhost:8528" target="_blank" rel="noopener">
+              Open 3D Globe <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 2. Santa Claus & Command Crew — Command Centre -->
+        <article class="station-card" data-station="command_centre">
+          <div class="card-filigree"></div>
+          <div class="card-top">
+            <div class="portrait-ring">
+              <img src="./assets/santa.webp" alt="Santa Claus and Command Crew" loading="lazy" />
+            </div>
+            <div class="character-meta">
+              <span class="station-num" id="port-command_centre">STATION 02 · :8510</span>
+              <h4 class="character-name">Santa Claus &amp; Crew</h4>
+              <div class="character-role">Executive Flight Command</div>
+            </div>
+            <span class="card-status-pill" id="badge-command_centre">CHECKING</span>
+          </div>
+          <h5 class="station-title">North Pole Command Centre</h5>
+          <p class="station-desc">
+            Executive mission KPIs, persona governance switcher (Santa / Mrs. Claus / Nav Elf), live query provenance, audit trail viewer, Ask the Elves, and the live blizzard trigger.
+          </p>
+          <div class="station-tags">
+            <span>Persona Switcher</span>
+            <span>Audit Trail</span>
+            <span>Blizzard Trigger</span>
+          </div>
+          <div class="card-actions">
+            <a id="link-command_centre" class="launch-btn" href="http://localhost:8510" target="_blank" rel="noopener">
+              Open Command Centre <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 3. Theo — Peppermint Workshop -->
+        <article class="station-card" data-station="workshop">
+          <div class="card-filigree"></div>
+          <div class="card-top">
+            <div class="portrait-ring">
+              <img src="./assets/theo.webp" alt="Theo at the Peppermint Workshop" loading="lazy" />
+            </div>
+            <div class="character-meta">
+              <span class="station-num" id="port-workshop">STATION 03 · :8529</span>
+              <h4 class="character-name">Theo</h4>
+              <div class="character-role">Master Toymaker · Workshop Floor</div>
+            </div>
+            <span class="card-status-pill" id="badge-workshop">CHECKING</span>
+          </div>
+          <h5 class="station-title">Peppermint Workshop Production Gauge</h5>
+          <p class="station-desc">
+            Live Workshop ERP production telemetry joining PostgreSQL 16 inventory and MySQL 8.4 wish-letter demand in place—pushing aggregations down to each source engine.
+          </p>
+          <div class="station-tags">
+            <span>PostgreSQL × MySQL</span>
+            <span>Push Down to Sources</span>
+            <span>Toy-Line KPIs</span>
+          </div>
+          <div class="card-actions">
+            <a id="link-workshop" class="launch-btn" href="http://localhost:8529/?view=workshop" target="_blank" rel="noopener">
+              Open Workshop Gauge <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 4. Marcus — Enchanted Privacy Ledger -->
+        <article class="station-card" data-station="ledger">
+          <div class="card-filigree"></div>
+          <div class="card-top">
+            <div class="portrait-ring">
+              <img src="./assets/marcus.webp" alt="Marcus at the Enchanted Privacy Ledger" loading="lazy" />
+            </div>
+            <div class="character-meta">
+              <span class="station-num" id="port-ledger">STATION 04 · :8529</span>
+              <h4 class="character-name">Marcus</h4>
+              <div class="character-role">Chief Privacy &amp; Governance Officer</div>
+            </div>
+            <span class="card-status-pill" id="badge-ledger">CHECKING</span>
+          </div>
+          <h5 class="station-title">Enchanted Privacy Ledger (Zero-Trust)</h5>
+          <p class="station-desc">
+            Watch deny-by-default governance enforce regex column masking, NULL deny, column hiding, and row-level filters across Santa, Mrs. Claus, and Navigation Elf personas.
+          </p>
+          <div class="station-tags">
+            <span>Mask · Deny · Hide</span>
+            <span>Row Filters</span>
+            <span>Deny by Default</span>
+          </div>
+          <div class="card-actions">
+            <a id="link-ledger" class="launch-btn" href="http://localhost:8529/?view=ledger" target="_blank" rel="noopener">
+              Open Privacy Ledger <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 5. Dana & Flight Ops — Storm Telemetry Console -->
+        <article class="station-card" data-station="storm_console">
+          <div class="card-filigree"></div>
+          <div class="card-top">
+            <div class="portrait-ring">
+              <img src="./assets/dana.webp" alt="Dana & Flight Ops Storm Telemetry" loading="lazy" />
+            </div>
+            <div class="character-meta">
+              <span class="station-num" id="port-storm_console">STATION 05 · :8540</span>
+              <h4 class="character-name">Dana &amp; Flight Ops</h4>
+              <div class="character-role">North Atlantic Weather &amp; Telemetry</div>
+            </div>
+            <span class="card-status-pill" id="badge-storm_console">CHECKING</span>
+          </div>
+          <h5 class="station-title">North Atlantic Storm Telemetry Console</h5>
+          <p class="station-desc">
+            Real-time Apache Kafka weather feed and Server-Sent Events stream tracking Greenland-to-Scotland crosswinds, barometric plunge, icing index, and sleigh lift margin.
+          </p>
+          <div class="station-tags">
+            <span>Apache Kafka</span>
+            <span>Live SSE Stream</span>
+            <span>Severity-5 Alert</span>
+          </div>
+          <div class="card-actions">
+            <a id="link-storm_console" class="launch-btn" href="http://localhost:8540" target="_blank" rel="noopener">
+              Open Storm Console <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 6. Zetaris Explorer — SQL Workspace & Unified Semantic Layer -->
+        <article class="station-card is-highlight" data-station="zetaris">
+          <div class="card-filigree"></div>
+          <div class="card-top">
+            <div class="portrait-ring">
+              <img src="./assets/helena.webp" alt="Dr. Helena Rowe — Zetaris SQL Explorer" loading="lazy" />
+            </div>
+            <div class="character-meta">
+              <span class="station-num" id="port-zetaris">STATION 06 · :3000</span>
+              <h4 class="character-name">Zetaris Explorer</h4>
+              <div class="character-role">SQL Workspace &amp; Unified Semantic Layer</div>
+            </div>
+            <span class="card-status-pill" id="badge-zetaris">CHECKING</span>
+          </div>
+          <h5 class="station-title">SQL Workspace &amp; Query Director</h5>
+          <p class="station-desc">
+            Open the live Zetaris UI to query PostgreSQL, MySQL, S3/RustFS Parquet, and Kafka in place—or inspect the exact Unified Semantic Layer SQL views right here.
+          </p>
+          <div class="station-tags">
+            <span>Query Director</span>
+            <span>Unified Semantic Layer</span>
+            <span>88 Connectors</span>
+          </div>
+          <div class="card-actions is-split">
+            <a id="link-zetaris" class="launch-btn" href="http://localhost:3000" target="_blank" rel="noopener">
+              Open Zetaris UI <span>→</span>
+            </a>
+            <button id="cardSqlDrawerBtn" class="outline-btn" type="button">
+              Inspect Live SQL
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Try It Live in Zetaris Banner -->
+    <section class="cta-banner">
+      <div class="cta-text">
+        <div class="cta-kicker">READY FOR LIVE DATA VIRTUALIZATION?</div>
+        <h3>Try It Live in Zetaris — Zero-Cost Community &amp; Evaluation Options</h3>
+        <p>
+          Running in <strong>Rehearsal Preview</strong> right now? Launch the local Docker stack to connect all 5 dashboards
+          to live PostgreSQL, MySQL, S3/RustFS Parquet, and Apache Kafka through Zetaris at zero cost. See
+          <code>docs/ZETARIS-INSTALL-OPTIONS.md</code> and <code>docs/TESTING-GUIDE.md</code> in this repository.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <button id="bannerSqlBtn" class="gold-btn" type="button">View Copy-Paste SQL</button>
+        <a class="ghost-btn" href="https://www.zetaris.com/getting-started-with-zetaris" target="_blank" rel="noopener">
+          Free Zetaris Options ↗
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>One Last Letter · North Pole Observatory Community Edition · Apache-2.0 License</div>
+      <div class="footer-note">Synthetic Christmas Eve dataset · Powered by Zetaris AI Data Harness (88 connectors)</div>
+    </footer>
+  </div>
+
+  <!-- Expandable Inspect the Live SQL Drawer -->
+  <div id="sqlBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="sqlDrawer" class="sql-drawer hidden" aria-label="Inspect the Live SQL">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker">UNIFIED SEMANTIC LAYER &amp; QUERY DIRECTOR</div>
+        <h3>Inspect the Live SQL</h3>
+      </div>
+      <button id="closeSqlDrawerBtn" class="ghost-btn" type="button" aria-label="Close SQL drawer">✕ Close</button>
+    </div>
+    <p class="drawer-intro">
+      Copy any query below into the <strong>Zetaris SQL Workspace</strong> (<code id="drawerZetarisUrl">http://localhost:3000</code>)
+      once your live stack is running. Every query executes in place—pushing eligible filters and aggregations down to sources.
+    </p>
+    <div id="sqlExamplesList" class="sql-list"></div>
+  </aside>
+
+  <script src="./app.js"></script>
+</body>
+</html>

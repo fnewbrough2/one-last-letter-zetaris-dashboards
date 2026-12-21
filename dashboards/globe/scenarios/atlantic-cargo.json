@@ -1,0 +1,54 @@
+{
+  "id": "atlantic-cargo",
+  "label": "Atlantic Cargo",
+  "defaultTheme": "flight-ops",
+  "defaultIcon": "airplane",
+  "pageTitle": "Zetaris Mission Control · Global Air-Freight Flight Ops",
+  "emblem": "ZM",
+  "brandTitle": "ZETARIS MISSION CONTROL · GLOBAL AIR-FREIGHT FLIGHT OPS",
+  "brandSub": "Transatlantic Corridor Dispatch · Powered by Zetaris Unified Semantic Layer, Query Director & Kafka",
+  "earthHeader": "3D North Atlantic Air-Freight Telemetry Globe",
+  "calloutId": "CARGO-04 · TRANSATLANTIC OPS",
+  "role": "OPS_DISPATCH_ANALYST",
+  "personaDetail": "Flight corridors & cargo manifests masked · Crew PII restricted",
+  "virtualizedJoinSources": [
+    "Kafka Weather Stream",
+    "S3 Parquet Flight Plans"
+  ],
+  "execution": "Unified Semantic Layer · Query Director (Query in Place · Pushdown)",
+  "receiptHeading": "Governed Virtualization Receipt",
+  "logHeading": "Governed Dispatch & Provenance Log",
+  "beacons": {
+    "virtualizationLive": "ZETARIS VIRTUALIZATION · LIVE",
+    "virtualizationEngaged": "QUERY DIRECTOR · ACTIVE",
+    "privacyActive": "POLICY GUARD · ACTIVE",
+    "bypassCleared": "ALT-B FLIGHT PLAN · CLEARED"
+  },
+  "phases": {
+    "watch": {
+      "sectorTitle": "North Atlantic Air-Freight Watch",
+      "sectorBadge": "NOMINAL · CLEAR",
+      "corridorLine": "Primary Track: Nuuk → St. John's → Edinburgh (NAT Track Alpha)",
+      "calloutRoute": "Planned: Nuuk → St. John's → Edinburgh",
+      "conditions": "Clear · ATC & Kafka Online"
+    },
+    "storm": {
+      "sectorTitle": "Severity-5 North Atlantic Weather Cell",
+      "sectorBadge": "SEV-5 · HAZARD",
+      "corridorLine": "Severe Turbulence & Icing over NAT Track · Duplicate Alert Guard Armed",
+      "calloutRoute": "Blocked: Nuuk → St. John's → Edinburgh (Sev-5)"
+    },
+    "bypass": {
+      "sectorTitle": "Cleared Northern Reroute · ALT-B",
+      "sectorBadge": "REROUTE · ALT-B",
+      "corridorLine": "Cleared Flight Plan ALT-B: Nuuk → Reykjavik → Edinburgh (Unified Semantic Layer + S3 Parquet)",
+      "calloutRoute": "ALT-B Reroute: Nuuk → Reykjavik → Edinburgh"
+    },
+    "hold": {
+      "sectorTitle": "HOLD AUTHORIZED · NO DETOUR",
+      "sectorBadge": "HOLD · FAIL-CLOSED",
+      "corridorLine": "ROUTE CACHE STALE / CONFLICTING DETOUR — FAIL-CLOSED · Unified Semantic Layer + Query Director blocked unverified reroute · Crew PII masked",
+      "calloutRoute": "HOLD AT NUUK · FAIL-CLOSED (No Verified Detour)"
+    }
+  }
+}

@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>North Pole Observatory — 3D Mission Control Globe | One Last Letter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./public/vendor/cesium/Widgets/widgets.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>window.CESIUM_BASE_URL = './public/vendor/cesium/';</script>
+  <script src="./public/vendor/cesium/Cesium.js"></script>
+</head>
+<body data-theme="northpole">
+  <!-- Scene 12 v3 Dynamic Christmas Observatory Night Sky Canvas (only shown in body.scene12-v3-mode) -->
+  <canvas id="scene12-v3-ambient-canvas" class="scene12-v3-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
+  <canvas id="observatory-v3-tactical-canvas" class="observatory-v3-tactical-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <!-- Scene 12 v3 Sculpted Walnut & Riveted Antique-Brass Binnacle Frame + Zetaris Optical Conduit -->
+  <div id="scene12-v3-binnacle" class="scene12-v3-binnacle" aria-hidden="true">
+    <div class="s12v3-outer-frame">
+      <svg class="s12v3-filigree-svg" viewBox="0 0 1868 1040" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="s12Brass" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fae0a8" />
+            <stop offset="35%" stop-color="#cf9b54" />
+            <stop offset="70%" stop-color="#7c4f22" />
+            <stop offset="100%" stop-color="#e5bc78" />
+          </linearGradient>
+          <linearGradient id="s12Holly" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2c6b48" />
+            <stop offset="100%" stop-color="#113624" />
+          </linearGradient>
+          <radialGradient id="s12Berry" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ff9aa4" />
+            <stop offset="45%" stop-color="#d92238" />
+            <stop offset="100%" stop-color="#6b0816" />
+          </radialGradient>
+        </defs>
+
+        <!-- Delicate Engraved Brass Armillary / Astrolabe Meridian Rings Framing Center 3D Globe -->
+        <g transform="translate(934, 578)" opacity="0.62">
+          <circle cx="0" cy="0" r="392" fill="none" stroke="url(#s12Brass)" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.55"/>
+          <circle cx="0" cy="0" r="376" fill="none" stroke="url(#s12Brass)" stroke-width="1.9" opacity="0.72"/>
+          <ellipse cx="0" cy="0" rx="418" ry="118" transform="rotate(-14)" fill="none" stroke="url(#s12Brass)" stroke-width="1.15" opacity="0.34"/>
+          <ellipse cx="0" cy="0" rx="418" ry="118" transform="rotate(14)" fill="none" stroke="url(#s12Brass)" stroke-width="0.95" opacity="0.24"/>
+          <line x1="0" y1="-398" x2="0" y2="-368" stroke="#fae0a8" stroke-width="2.2"/>
+          <line x1="0" y1="368" x2="0" y2="398" stroke="#fae0a8" stroke-width="2.2"/>
+          <line x1="-398" y1="0" x2="-368" y2="0" stroke="#fae0a8" stroke-width="2.2"/>
+          <line x1="368" y1="0" x2="398" y2="0" stroke="#fae0a8" stroke-width="2.2"/>
+          <circle cx="0" cy="-376" r="4" fill="#fae0a8" stroke="#4a2c10" stroke-width="1"/>
+          <circle cx="0" cy="376" r="4" fill="#fae0a8" stroke="#4a2c10" stroke-width="1"/>
+          <circle cx="-376" cy="0" r="4" fill="#fae0a8" stroke="#4a2c10" stroke-width="1"/>
+          <circle cx="376" cy="0" r="4" fill="#fae0a8" stroke="#4a2c10" stroke-width="1"/>
+        </g>
+
+        <g opacity="0.95">
+          <g>
+            <path d="M 8 58 L 8 18 Q 8 8 18 8 L 64 8" fill="none" stroke="url(#s12Brass)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="17" cy="17" r="3.6" fill="url(#s12Brass)" stroke="#3d240f" stroke-width="1"/>
+            <g transform="translate(16, 14) scale(1.06)">
+              <path d="M 4 2 C 22 -4, 42 0, 56 8" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 2 4 C -4 22, 0 42, 8 56" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="38" cy="3" r="2.8" fill="#ffe8a3"/>
+              <circle cx="54" cy="8" r="2.3" fill="#ffcf70"/>
+              <circle cx="3" cy="38" r="2.8" fill="#ffe8a3"/>
+              <path d="M 0 0 C 10 -8, 22 -6, 30 2 C 20 8, 8 10, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <path d="M 0 0 C -6 10, -4 22, 4 30 C 10 20, 10 8, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <circle cx="4" cy="4" r="3.4" fill="url(#s12Berry)"/>
+              <circle cx="10" cy="2" r="2.9" fill="url(#s12Berry)"/>
+              <circle cx="2" cy="10" r="2.9" fill="url(#s12Berry)"/>
+            </g></g>
+          <g transform="translate(1868, 0) scale(-1, 1)">
+            <path d="M 8 58 L 8 18 Q 8 8 18 8 L 64 8" fill="none" stroke="url(#s12Brass)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="17" cy="17" r="3.6" fill="url(#s12Brass)" stroke="#3d240f" stroke-width="1"/>
+            <g transform="translate(16, 14) scale(1.06)">
+              <path d="M 4 2 C 22 -4, 42 0, 56 8" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 2 4 C -4 22, 0 42, 8 56" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="38" cy="3" r="2.8" fill="#ffe8a3"/>
+              <circle cx="54" cy="8" r="2.3" fill="#ffcf70"/>
+              <circle cx="3" cy="38" r="2.8" fill="#ffe8a3"/>
+              <path d="M 0 0 C 10 -8, 22 -6, 30 2 C 20 8, 8 10, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <path d="M 0 0 C -6 10, -4 22, 4 30 C 10 20, 10 8, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <circle cx="4" cy="4" r="3.4" fill="url(#s12Berry)"/>
+              <circle cx="10" cy="2" r="2.9" fill="url(#s12Berry)"/>
+              <circle cx="2" cy="10" r="2.9" fill="url(#s12Berry)"/>
+            </g></g>
+          <g transform="translate(0, 1040) scale(1, -1)">
+            <path d="M 8 58 L 8 18 Q 8 8 18 8 L 64 8" fill="none" stroke="url(#s12Brass)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="17" cy="17" r="3.6" fill="url(#s12Brass)" stroke="#3d240f" stroke-width="1"/>
+            <g transform="translate(16, 14) scale(1.06)">
+              <path d="M 4 2 C 22 -4, 42 0, 56 8" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 2 4 C -4 22, 0 42, 8 56" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="38" cy="3" r="2.8" fill="#ffe8a3"/>
+              <circle cx="54" cy="8" r="2.3" fill="#ffcf70"/>
+              <circle cx="3" cy="38" r="2.8" fill="#ffe8a3"/>
+              <path d="M 0 0 C 10 -8, 22 -6, 30 2 C 20 8, 8 10, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <path d="M 0 0 C -6 10, -4 22, 4 30 C 10 20, 10 8, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <circle cx="4" cy="4" r="3.4" fill="url(#s12Berry)"/>
+              <circle cx="10" cy="2" r="2.9" fill="url(#s12Berry)"/>
+              <circle cx="2" cy="10" r="2.9" fill="url(#s12Berry)"/>
+            </g></g>
+          <g transform="translate(1868, 1040) scale(-1, -1)">
+            <path d="M 8 58 L 8 18 Q 8 8 18 8 L 64 8" fill="none" stroke="url(#s12Brass)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="17" cy="17" r="3.6" fill="url(#s12Brass)" stroke="#3d240f" stroke-width="1"/>
+            <g transform="translate(16, 14) scale(1.06)">
+              <path d="M 4 2 C 22 -4, 42 0, 56 8" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 2 4 C -4 22, 0 42, 8 56" fill="none" stroke="#1e5638" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="38" cy="3" r="2.8" fill="#ffe8a3"/>
+              <circle cx="54" cy="8" r="2.3" fill="#ffcf70"/>
+              <circle cx="3" cy="38" r="2.8" fill="#ffe8a3"/>
+              <path d="M 0 0 C 10 -8, 22 -6, 30 2 C 20 8, 8 10, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <path d="M 0 0 C -6 10, -4 22, 4 30 C 10 20, 10 8, 0 0 Z" fill="url(#s12Holly)" stroke="#d9b06c" stroke-width="1"/>
+              <circle cx="4" cy="4" r="3.4" fill="url(#s12Berry)"/>
+              <circle cx="10" cy="2" r="2.9" fill="url(#s12Berry)"/>
+              <circle cx="2" cy="10" r="2.9" fill="url(#s12Berry)"/>
+            </g></g>
+        </g>
+      </svg>
+
+      <!-- Top Observatory Header Bar -->
+      <header class="s12v3-header">
+        <div class="s12v3-brand">
+          <div class="s12v3-compass-badge">
+            <svg viewBox="0 0 36 36" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="16" fill="#091428" stroke="#dfba7a" stroke-width="2"/>
+              <polygon points="18,4 21,15 32,18 21,21 18,32 15,21 4,18 15,15" fill="#f5d18c"/>
+              <circle cx="18" cy="18" r="3" fill="#fff8e0"/>
+            </svg>
+          </div>
+          <div>
+            <div class="s12v3-title" id="s12v3-title">NORTH POLE OBSERVATORY · GLOBAL DELIVERY COMMAND</div>
+            <div class="s12v3-subtitle" id="s12v3-subtitle">CHIEF NAVIGATOR FLIGHT-DECK BINNACLE · SCENE 12 LIVE WAY-HOME TELEMETRY</div>
+          </div>
+        </div>
+        <div class="s12v3-lamps" id="s12v3-lamps">
+          <span class="s12v3-lamp is-emerald"><i class="s12v3-dot"></i>12/12 REGIONS</span>
+          <span class="s12v3-lamp is-gold" id="s12v3-lamp-sleigh"><i class="s12v3-dot"></i>SANTA-01 HOMEBOUND</span>
+          <span class="s12v3-lamp is-emerald"><i class="s12v3-dot"></i>0 MISSED</span>
+          <span class="s12v3-harness-pill">QUERY DIRECTOR · QUERIED IN PLACE · UNIFIED SEMANTIC LAYER</span>
+        </div>
+      </header>
+
+      <!-- Upper Deck Zetaris Live Data-Flow Optical Conduit -->
+      <section class="s12v3-conduit-bar">
+        <div class="s12v3-cbox s12v3-cbox-left">
+          <div class="s12v3-cbox-top">
+            <span class="s12v3-cdot is-cyan" id="s12v3-cdot-left"></span>
+            <span class="s12v3-ckicker" id="s12v3-cleft-kicker">12 REGIONAL FEEDS</span>
+            <span class="s12v3-cpill" id="s12v3-cleft-pill">195 COUNTRIES</span>
+          </div>
+          <div class="s12v3-cbox-sub" id="s12v3-cleft-sub">5,000 SECTORS · LIVE REGIONAL LEDGERS</div>
+        </div>
+
+        <div class="s12v3-tube-wrap">
+          <span class="s12v3-collar"></span>
+          <canvas id="s12-conduit-left" width="128" height="28"></canvas>
+          <span class="s12v3-collar"></span>
+        </div>
+
+        <div class="s12v3-cbox s12v3-cbox-center">
+          <div class="s12v3-cbox-top">
+            <span class="s12v3-cdot is-gold"></span>
+            <span class="s12v3-ckicker is-gold-txt">ZETARIS · QUERY DIRECTOR &amp; UNIFIED SEMANTIC LAYER</span>
+            <span class="s12v3-cpill is-emerald" id="s12v3-ccenter-pill">QUERIED IN PLACE · 12/12 LIVE ROLLUPS</span>
+            <span class="s12v3-cpill is-amber" id="s12v3-conduit-lat">88 CONNECTORS</span>
+          </div>
+          <div class="s12v3-cbox-sub" id="s12v3-conduit-payload">VIEW: north_pole_command_summary · PUSH DOWN TO SOURCES · READ-ONLY · ZERO HOUSEHOLD PII</div>
+        </div>
+
+        <div class="s12v3-tube-wrap">
+          <span class="s12v3-collar"></span>
+          <canvas id="s12-conduit-right" width="128" height="28"></canvas>
+          <span class="s12v3-collar"></span>
+        </div>
+
+        <div class="s12v3-cbox s12v3-cbox-right">
+          <div class="s12v3-cbox-top">
+            <span class="s12v3-cdot is-emerald" id="s12v3-cdot-right"></span>
+            <span class="s12v3-ckicker" id="s12v3-cright-kicker">GLOBAL COMPLETION VERIFIED</span>
+            <span class="s12v3-cpill is-emerald" id="s12v3-conduit-pct">100.0%</span>
+          </div>
+          <div class="s12v3-cbox-sub" id="s12v3-conduit-deliv">2,100,000,000 DELIVERED · 0 MISSED</div>
+        </div>
+      </section>
+
+      <!-- Antique-Brass Footer Strip -->
+      <footer class="s12v3-footer">
+        <span>DATA VIRTUALIZATION · PUSH DOWN TO SOURCES · READ-ONLY</span>
+        <span class="s12v3-footer-mid" id="s12v3-footer-mid">SANTA-01 · EDINBURGH (55.95°N, 3.19°W) → NORTH POLE OBSERVATORY (90°00'N)</span>
+        <span>ZETARIS AI DATA HARNESS · 88 CONNECTORS AVAILABLE · QUERY IN PLACE</span>
+      </footer>
+    </div>
+  </div>
+  
+  <!-- Order 08 Act 2 Observatory v3 Sculpted Antique-Brass Plaques (G2/G3/G4 only) -->
+  <div class="obs-v3-plaques-overlay" id="obs-v3-plaques-overlay" aria-hidden="true">
+    <aside class="ws-plaque obs-v3-plaque obs-v3-tl" id="obs-v3-tl"></aside>
+    <aside class="ws-plaque obs-v3-plaque obs-v3-bl" id="obs-v3-bl"></aside>
+    <aside class="ws-plaque obs-v3-plaque obs-v3-tr" id="obs-v3-tr"></aside>
+    <aside class="ws-plaque obs-v3-plaque obs-v3-br" id="obs-v3-br"></aside>
+  </div>
+
+  <!-- North Pole Observatory Night-Sky Backdrop (shown in observatory-gold mode unless cleanSphere=1) -->
+  <div class="observatory-sky-backdrop" id="observatory-sky-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="obs-sky-grad" cx="50%" cy="48%" r="68%">
+          <stop offset="0%" stop-color="#0C2152"/>
+          <stop offset="38%" stop-color="#07163B"/>
+          <stop offset="72%" stop-color="#091533"/>
+          <stop offset="100%" stop-color="#131125"/>
+        </radialGradient>
+        <radialGradient id="obs-globe-halo" cx="50%" cy="50%" r="36%">
+          <stop offset="0%" stop-color="#1A3B7A" stop-opacity="0.48"/>
+          <stop offset="55%" stop-color="#0E2554" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#061437" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="obs-aurora-1" x1="0%" y1="0%" x2="100%" y2="25%">
+          <stop offset="0%" stop-color="#176B69" stop-opacity="0"/>
+          <stop offset="26%" stop-color="#229987" stop-opacity="0.24"/>
+          <stop offset="52%" stop-color="#D7AD74" stop-opacity="0.18"/>
+          <stop offset="78%" stop-color="#1F8A7B" stop-opacity="0.20"/>
+          <stop offset="100%" stop-color="#176B69" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="obs-aurora-2" x1="15%" y1="0%" x2="88%" y2="35%">
+          <stop offset="0%" stop-color="#D7AD74" stop-opacity="0"/>
+          <stop offset="35%" stop-color="#F7C17A" stop-opacity="0.14"/>
+          <stop offset="65%" stop-color="#2AB09C" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#165C63" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="obs-candle-rim" cx="50%" cy="108%" r="62%">
+          <stop offset="0%" stop-color="#D7AD74" stop-opacity="0.24"/>
+          <stop offset="36%" stop-color="#97663C" stop-opacity="0.15"/>
+          <stop offset="70%" stop-color="#4A2E1A" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#131125" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="obs-soft-blur" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="28"/>
+        </filter>
+      </defs>
+
+      <!-- Deep midnight-cobalt Observatory night sky -->
+      <rect width="1920" height="1080" fill="url(#obs-sky-grad)"/>
+      <rect width="1920" height="1080" fill="url(#obs-globe-halo)"/>
+
+      <!-- Subtle emerald-and-gold northern aurora veil across upper sky -->
+      <g filter="url(#obs-soft-blur)">
+        <path d="M-80 210 C280 80, 620 260, 980 120 C1340 -10, 1620 190, 2000 95 L2000 320 C1600 370, 1300 220, 960 310 C600 400, 260 250, -80 350 Z" fill="url(#obs-aurora-1)"/>
+        <path d="M120 90 C460 180, 820 35, 1190 155 C1480 245, 1740 120, 1960 190 L1960 290 C1680 240, 1420 330, 1140 245 C790 140, 440 280, 120 195 Z" fill="url(#obs-aurora-2)"/>
+      </g>
+
+      <!-- Crisp starfield specks -->
+      <g><circle cx="1034" cy="181" r="1.12" fill="#F7C17A" opacity="0.37"/><circle cx="519" cy="592" r="1.34" fill="#C9DCFF" opacity="0.29"/><circle cx="1723" cy="157" r="1.17" fill="#F7C17A" opacity="0.48"/><circle cx="1771" cy="193" r="0.93" fill="#FFF6DF" opacity="0.33"/><circle cx="1707" cy="1020" r="0.89" fill="#FFF6DF" opacity="0.85"/><circle cx="1635" cy="262" r="1.82" fill="#C9DCFF" opacity="0.65"/><circle cx="607" cy="1009" r="1.17" fill="#FFF6DF" opacity="0.79"/><circle cx="976" cy="431" r="0.96" fill="#FFF6DF" opacity="0.69"/><circle cx="552" cy="914" r="0.97" fill="#F7C17A" opacity="0.36"/><circle cx="1555" cy="1054" r="1.61" fill="#FFF6DF" opacity="0.73"/><circle cx="1889" cy="924" r="0.67" fill="#FFF6DF" opacity="0.81"/><circle cx="1632" cy="325" r="1.10" fill="#FFF6DF" opacity="0.89"/><circle cx="726" cy="136" r="1.24" fill="#C9DCFF" opacity="0.63"/><circle cx="1108" cy="707" r="0.68" fill="#F7C17A" opacity="0.47"/><circle cx="184" cy="656" r="1.66" fill="#F7C17A" opacity="0.80"/><circle cx="41" cy="33" r="0.98" fill="#C9DCFF" opacity="0.77"/><circle cx="1509" cy="526" r="1.66" fill="#F7C17A" opacity="0.79"/><circle cx="1294" cy="623" r="1.86" fill="#FFF6DF" opacity="0.80"/><circle cx="1747" cy="420" r="0.71" fill="#C9DCFF" opacity="0.57"/><circle cx="790" cy="1055" r="0.77" fill="#F7C17A" opacity="0.45"/><circle cx="1765" cy="780" r="1.40" fill="#C9DCFF" opacity="0.65"/><circle cx="409" cy="23" r="1.04" fill="#FFF6DF" opacity="0.63"/><circle cx="455" cy="381" r="0.87" fill="#FFF6DF" opacity="0.33"/><circle cx="62" cy="969" r="0.67" fill="#FFF6DF" opacity="0.40"/><circle cx="518" cy="548" r="1.70" fill="#FFF6DF" opacity="0.63"/><circle cx="387" cy="455" r="0.88" fill="#FFF6DF" opacity="0.33"/><circle cx="517" cy="557" r="0.80" fill="#FFF6DF" opacity="0.34"/><circle cx="1581" cy="1078" r="1.07" fill="#FFF6DF" opacity="0.77"/><circle cx="1010" cy="919" r="1.20" fill="#FFF6DF" opacity="0.69"/><circle cx="278" cy="470" r="1.85" fill="#FFF6DF" opacity="0.54"/><circle cx="1607" cy="625" r="1.02" fill="#F7C17A" opacity="0.49"/><circle cx="1846" cy="1020" r="0.74" fill="#FFF6DF" opacity="0.85"/><circle cx="1470" cy="479" r="1.30" fill="#FFF6DF" opacity="0.63"/><circle cx="1735" cy="809" r="1.56" fill="#C9DCFF" opacity="0.56"/><circle cx="1719" cy="642" r="1.69" fill="#C9DCFF" opacity="0.67"/><circle cx="1610" cy="486" r="1.07" fill="#F7C17A" opacity="0.61"/><circle cx="1572" cy="1036" r="1.24" fill="#FFF6DF" opacity="0.64"/><circle cx="1758" cy="761" r="1.54" fill="#FFF6DF" opacity="0.34"/><circle cx="495" cy="763" r="1.78" fill="#FFF6DF" opacity="0.42"/><circle cx="368" cy="460" r="1.39" fill="#F7C17A" opacity="0.33"/><circle cx="163" cy="36" r="1.60" fill="#C9DCFF" opacity="0.72"/><circle cx="915" cy="71" r="1.34" fill="#FFF6DF" opacity="0.63"/><circle cx="6" cy="592" r="1.69" fill="#FFF6DF" opacity="0.39"/><circle cx="780" cy="307" r="1.49" fill="#FFF6DF" opacity="0.49"/><circle cx="73" cy="817" r="1.40" fill="#F7C17A" opacity="0.61"/><circle cx="1800" cy="627" r="0.83" fill="#C9DCFF" opacity="0.61"/><circle cx="1680" cy="206" r="1.49" fill="#FFF6DF" opacity="0.53"/><circle cx="1746" cy="615" r="1.15" fill="#FFF6DF" opacity="0.48"/><circle cx="1637" cy="54" r="1.74" fill="#F7C17A" opacity="0.42"/><circle cx="1897" cy="531" r="1.06" fill="#FFF6DF" opacity="0.79"/><circle cx="443" cy="698" r="1.49" fill="#FFF6DF" opacity="0.31"/><circle cx="1775" cy="1072" r="0.79" fill="#F7C17A" opacity="0.89"/><circle cx="730" cy="772" r="0.82" fill="#FFF6DF" opacity="0.42"/><circle cx="974" cy="437" r="0.91" fill="#C9DCFF" opacity="0.47"/><circle cx="342" cy="21" r="1.65" fill="#C9DCFF" opacity="0.40"/><circle cx="1043" cy="455" r="0.68" fill="#FFF6DF" opacity="0.32"/><circle cx="1236" cy="299" r="1.73" fill="#FFF6DF" opacity="0.80"/><circle cx="333" cy="683" r="1.27" fill="#FFF6DF" opacity="0.88"/><circle cx="1497" cy="823" r="1.11" fill="#FFF6DF" opacity="0.87"/><circle cx="1766" cy="757" r="1.42" fill="#FFF6DF" opacity="0.34"/><circle cx="1320" cy="440" r="1.48" fill="#FFF6DF" opacity="0.47"/><circle cx="269" cy="528" r="1.68" fill="#C9DCFF" opacity="0.46"/><circle cx="306" cy="822" r="1.28" fill="#C9DCFF" opacity="0.78"/><circle cx="443" cy="351" r="1.20" fill="#FFF6DF" opacity="0.70"/><circle cx="972" cy="432" r="1.84" fill="#FFF6DF" opacity="0.39"/><circle cx="1319" cy="184" r="1.64" fill="#FFF6DF" opacity="0.90"/><circle cx="1566" cy="1059" r="0.83" fill="#F7C17A" opacity="0.65"/><circle cx="1252" cy="1044" r="1.80" fill="#C9DCFF" opacity="0.39"/><circle cx="1435" cy="19" r="1.59" fill="#FFF6DF" opacity="0.50"/><circle cx="78" cy="812" r="1.38" fill="#C9DCFF" opacity="0.82"/><circle cx="655" cy="884" r="1.65" fill="#C9DCFF" opacity="0.36"/><circle cx="795" cy="2" r="0.97" fill="#FFF6DF" opacity="0.83"/><circle cx="1422" cy="932" r="1.71" fill="#FFF6DF" opacity="0.86"/><circle cx="498" cy="723" r="1.13" fill="#FFF6DF" opacity="0.62"/><circle cx="1783" cy="10" r="1.06" fill="#FFF6DF" opacity="0.51"/><circle cx="467" cy="465" r="0.77" fill="#FFF6DF" opacity="0.48"/><circle cx="1323" cy="1010" r="0.91" fill="#F7C17A" opacity="0.87"/><circle cx="677" cy="725" r="1.67" fill="#F7C17A" opacity="0.74"/><circle cx="1360" cy="781" r="0.78" fill="#FFF6DF" opacity="0.61"/><circle cx="1192" cy="202" r="1.02" fill="#C9DCFF" opacity="0.50"/><circle cx="342" cy="900" r="1.54" fill="#F7C17A" opacity="0.42"/><circle cx="1003" cy="964" r="1.29" fill="#F7C17A" opacity="0.30"/><circle cx="83" cy="474" r="1.75" fill="#F7C17A" opacity="0.51"/><circle cx="1036" cy="306" r="1.49" fill="#F7C17A" opacity="0.43"/><circle cx="233" cy="275" r="1.42" fill="#FFF6DF" opacity="0.57"/><circle cx="150" cy="827" r="0.74" fill="#F7C17A" opacity="0.74"/><circle cx="769" cy="237" r="1.12" fill="#FFF6DF" opacity="0.78"/><circle cx="100" cy="494" r="1.51" fill="#FFF6DF" opacity="0.39"/><circle cx="1459" cy="301" r="0.89" fill="#F7C17A" opacity="0.56"/><circle cx="700" cy="385" r="1.26" fill="#FFF6DF" opacity="0.65"/><circle cx="237" cy="872" r="1.19" fill="#FFF6DF" opacity="0.79"/><circle cx="1329" cy="868" r="1.38" fill="#F7C17A" opacity="0.55"/><circle cx="1708" cy="110" r="1.20" fill="#C9DCFF" opacity="0.46"/><circle cx="821" cy="810" r="1.78" fill="#FFF6DF" opacity="0.30"/><circle cx="181" cy="430" r="1.82" fill="#FFF6DF" opacity="0.72"/><circle cx="1782" cy="88" r="1.34" fill="#F7C17A" opacity="0.76"/><circle cx="387" cy="1009" r="1.76" fill="#FFF6DF" opacity="0.60"/><circle cx="1606" cy="407" r="1.27" fill="#FFF6DF" opacity="0.58"/><circle cx="1891" cy="644" r="1.10" fill="#F7C17A" opacity="0.70"/><circle cx="1132" cy="296" r="1.17" fill="#FFF6DF" opacity="0.32"/><circle cx="401" cy="189" r="1.89" fill="#C9DCFF" opacity="0.81"/><circle cx="1310" cy="528" r="1.76" fill="#C9DCFF" opacity="0.82"/><circle cx="1137" cy="709" r="1.69" fill="#FFF6DF" opacity="0.68"/><circle cx="1288" cy="757" r="1.63" fill="#FFF6DF" opacity="0.33"/><circle cx="331" cy="448" r="0.79" fill="#FFF6DF" opacity="0.49"/><circle cx="1534" cy="880" r="1.41" fill="#FFF6DF" opacity="0.49"/><circle cx="761" cy="301" r="1.13" fill="#C9DCFF" opacity="0.82"/><circle cx="1461" cy="335" r="1.25" fill="#FFF6DF" opacity="0.42"/><circle cx="1398" cy="575" r="1.17" fill="#C9DCFF" opacity="0.58"/><circle cx="502" cy="349" r="0.76" fill="#C9DCFF" opacity="0.81"/><circle cx="1610" cy="76" r="0.87" fill="#F7C17A" opacity="0.71"/><circle cx="1333" cy="645" r="1.17" fill="#C9DCFF" opacity="0.48"/><circle cx="1305" cy="211" r="0.89" fill="#FFF6DF" opacity="0.70"/><circle cx="963" cy="223" r="0.79" fill="#FFF6DF" opacity="0.58"/><circle cx="1551" cy="612" r="1.74" fill="#FFF6DF" opacity="0.38"/><circle cx="306" cy="982" r="0.98" fill="#F7C17A" opacity="0.42"/><circle cx="890" cy="1015" r="0.69" fill="#FFF6DF" opacity="0.77"/><circle cx="419" cy="902" r="1.56" fill="#FFF6DF" opacity="0.62"/><circle cx="1634" cy="980" r="1.64" fill="#FFF6DF" opacity="0.59"/><circle cx="776" cy="326" r="1.83" fill="#F7C17A" opacity="0.87"/><circle cx="1495" cy="530" r="0.69" fill="#FFF6DF" opacity="0.82"/><circle cx="996" cy="508" r="1.51" fill="#FFF6DF" opacity="0.40"/><circle cx="970" cy="620" r="0.71" fill="#F7C17A" opacity="0.42"/><circle cx="99" cy="351" r="1.28" fill="#FFF6DF" opacity="0.59"/><circle cx="91" cy="950" r="1.45" fill="#FFF6DF" opacity="0.80"/><circle cx="887" cy="659" r="1.44" fill="#F7C17A" opacity="0.30"/><circle cx="1188" cy="972" r="1.03" fill="#FFF6DF" opacity="0.52"/><circle cx="440" cy="761" r="1.45" fill="#FFF6DF" opacity="0.68"/><circle cx="1893" cy="85" r="1.87" fill="#F7C17A" opacity="0.62"/><circle cx="758" cy="651" r="1.76" fill="#F7C17A" opacity="0.62"/><circle cx="1204" cy="629" r="1.66" fill="#FFF6DF" opacity="0.70"/><circle cx="1051" cy="591" r="1.75" fill="#F7C17A" opacity="0.67"/><circle cx="1371" cy="861" r="1.55" fill="#FFF6DF" opacity="0.74"/><circle cx="468" cy="852" r="1.69" fill="#C9DCFF" opacity="0.45"/><circle cx="586" cy="289" r="1.53" fill="#FFF6DF" opacity="0.89"/><circle cx="900" cy="519" r="1.76" fill="#FFF6DF" opacity="0.68"/><circle cx="1699" cy="649" r="1.69" fill="#FFF6DF" opacity="0.88"/><circle cx="1203" cy="44" r="0.69" fill="#FFF6DF" opacity="0.52"/><circle cx="1320" cy="126" r="0.77" fill="#FFF6DF" opacity="0.79"/><circle cx="1120" cy="457" r="1.81" fill="#C9DCFF" opacity="0.80"/><circle cx="1789" cy="721" r="1.52" fill="#C9DCFF" opacity="0.61"/><circle cx="1899" cy="363" r="1.47" fill="#C9DCFF" opacity="0.88"/><circle cx="1563" cy="158" r="1.18" fill="#FFF6DF" opacity="0.53"/><circle cx="1049" cy="39" r="1.52" fill="#F7C17A" opacity="0.77"/><circle cx="439" cy="518" r="1.19" fill="#F7C17A" opacity="0.56"/><circle cx="1116" cy="694" r="1.23" fill="#FFF6DF" opacity="0.64"/><circle cx="271" cy="77" r="0.76" fill="#FFF6DF" opacity="0.53"/><circle cx="1840" cy="925" r="0.77" fill="#FFF6DF" opacity="0.73"/><circle cx="926" cy="909" r="0.66" fill="#F7C17A" opacity="0.73"/><circle cx="910" cy="209" r="1.90" fill="#FFF6DF" opacity="0.82"/><circle cx="1297" cy="446" r="1.82" fill="#FFF6DF" opacity="0.37"/><circle cx="160" cy="865" r="1.43" fill="#C9DCFF" opacity="0.37"/><circle cx="1797" cy="882" r="1.36" fill="#FFF6DF" opacity="0.49"/><circle cx="590" cy="421" r="1.18" fill="#FFF6DF" opacity="0.58"/><circle cx="14" cy="888" r="1.20" fill="#FFF6DF" opacity="0.48"/><circle cx="1370" cy="1006" r="1.53" fill="#FFF6DF" opacity="0.62"/><circle cx="1295" cy="403" r="0.91" fill="#F7C17A" opacity="0.84"/><circle cx="775" cy="75" r="1.09" fill="#FFF6DF" opacity="0.53"/><circle cx="1107" cy="460" r="1.21" fill="#FFF6DF" opacity="0.83"/><circle cx="244" cy="857" r="0.71" fill="#FFF6DF" opacity="0.84"/><circle cx="578" cy="1006" r="1.68" fill="#FFF6DF" opacity="0.42"/><circle cx="564" cy="680" r="0.66" fill="#C9DCFF" opacity="0.45"/><circle cx="1112" cy="765" r="1.10" fill="#F7C17A" opacity="0.50"/><circle cx="617" cy="849" r="1.86" fill="#FFF6DF" opacity="0.30"/><circle cx="150" cy="1049" r="1.71" fill="#FFF6DF" opacity="0.88"/></g>
+
+      <!-- Delicate antique-brass astrolabe / orrery rings centered behind the globe -->
+      <g fill="none" stroke="#D7AD74" opacity="0.16">
+        <circle cx="960" cy="540" r="520" stroke-width="1.2" stroke-dasharray="6 10"/>
+        <circle cx="960" cy="540" r="610" stroke-width="1.0" stroke="#97663C" opacity="0.85"/>
+        <circle cx="960" cy="540" r="735" stroke-width="0.9" stroke-dasharray="2 14"/>
+        <ellipse cx="960" cy="540" rx="690" ry="215" transform="rotate(-14 960 540)" stroke-width="0.9" stroke="#D7AD74" opacity="0.65"/>
+        <ellipse cx="960" cy="540" rx="660" ry="185" transform="rotate(18 960 540)" stroke-width="0.8" stroke="#97663C" opacity="0.55"/>
+        <line x1="960" y1="24" x2="960" y2="1056" stroke-width="0.6" stroke-dasharray="3 12" opacity="0.45"/>
+        <line x1="180" y1="540" x2="1740" y2="540" stroke-width="0.6" stroke-dasharray="3 12" opacity="0.45"/>
+      </g>
+
+      <!-- Soft warm candlelit brass-and-wood Observatory lower ambient vignette -->
+      <rect width="1920" height="1080" fill="url(#obs-candle-rim)"/>
+    </svg>
+  </div>
+
+  <div class="broadcast-shell">
+
+    <svg class="prop-holo-svg" id="prop-holo-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.6" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <ellipse class="reticle-orbit" cx="960" cy="462" rx="382" ry="132" transform="rotate(-11 960 462)" fill="none" stroke="rgba(216,174,94,0.38)" stroke-width="1.4" stroke-dasharray="10 6" />
+      <circle class="reticle-outer-ring" cx="960" cy="462" r="356" fill="none" stroke="rgba(216,174,94,0.28)" stroke-width="1.2" stroke-dasharray="3 9" />
+      <circle class="reticle-main-ring" cx="960" cy="462" r="334" fill="none" stroke="rgba(245,215,142,0.48)" stroke-width="1.35" filter="url(#goldGlow)" />
+      <line class="reticle-tick-major" x1="960" y1="98" x2="960" y2="124" stroke="rgba(245,215,142,0.85)" stroke-width="1.8" />
+      <line class="reticle-tick-major" x1="960" y1="800" x2="960" y2="826" stroke="rgba(245,215,142,0.85)" stroke-width="1.8" />
+      <line class="reticle-tick-major" x1="598" y1="462" x2="624" y2="462" stroke="rgba(245,215,142,0.85)" stroke-width="1.8" />
+      <line class="reticle-tick-major" x1="1296" y1="462" x2="1322" y2="462" stroke="rgba(245,215,142,0.85)" stroke-width="1.8" />
+      <line class="reticle-tick-minor" x1="716" y1="218" x2="730" y2="232" stroke="rgba(216,174,94,0.65)" stroke-width="1.3" />
+      <line class="reticle-tick-minor" x1="1204" y1="218" x2="1190" y2="232" stroke="rgba(216,174,94,0.65)" stroke-width="1.3" />
+      <line class="reticle-tick-minor" x1="716" y1="706" x2="730" y2="692" stroke="rgba(216,174,94,0.65)" stroke-width="1.3" />
+      <line class="reticle-tick-minor" x1="1204" y1="706" x2="1190" y2="692" stroke="rgba(216,174,94,0.65)" stroke-width="1.3" />
+      <!-- Leader 1: Mid-Left Plaque -> Globe -->
+      <polyline class="reticle-leader-line" points="478,425 568,425 654,454" fill="none" stroke="rgba(230,194,117,0.82)" stroke-width="1.5" filter="url(#goldGlow)" />
+      <circle class="reticle-leader-node" cx="654" cy="454" r="4" fill="#f5d78e" filter="url(#goldGlow)" />
+      <circle class="reticle-leader-anchor" cx="478" cy="425" r="3" fill="#d8ae5e" />
+      <!-- Leader 2: Top-Right Callout Plaque -> Northern Corridor -->
+      <polyline class="reticle-leader-line" points="1444,118 1310,118 1110,320" fill="none" stroke="rgba(230,194,117,0.85)" stroke-width="1.5" filter="url(#goldGlow)" />
+      <circle class="reticle-leader-node" cx="1110" cy="320" r="4.5" fill="#f5d78e" filter="url(#goldGlow)" />
+      <circle class="reticle-leader-anchor" cx="1444" cy="118" r="3" fill="#d8ae5e" />
+      <!-- Leader 3: Mid-Right Telemetry Plaque -> Storm/Corridor -->
+      <polyline class="reticle-leader-line" points="1442,482 1326,482 1170,468" fill="none" stroke="rgba(230,194,117,0.82)" stroke-width="1.5" filter="url(#goldGlow)" />
+      <circle class="reticle-leader-node" cx="1170" cy="468" r="4" fill="#f5d78e" filter="url(#goldGlow)" />
+      <circle class="reticle-leader-anchor" cx="1442" cy="482" r="3" fill="#d8ae5e" />
+    </svg>
+
+    <aside class="prop-sleigh-callout" id="prop-sleigh-callout" data-phase="watch">
+      <div class="prop-sleigh-head">
+        <span class="prop-sleigh-id" id="prop-sleigh-id">SANTA-01 · SLEIGH TELEMETRY</span>
+        <span class="prop-sleigh-phase" id="prop-sleigh-phase">PHASE: WATCH</span>
+      </div>
+      <div class="prop-sleigh-route" id="prop-sleigh-route">
+        Planned: Nuuk → St. John's → Edinburgh
+      </div>
+      <div class="prop-sleigh-truth">
+        <span id="prop-sleigh-truth">deliveryMarked: false · safetyClearance: false</span>
+        <span class="prop-sleigh-clock" id="prop-sleigh-clock">00:00.0</span>
+      </div>
+    </aside>
+
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="station-emblem" id="brand-emblem" aria-hidden="true">NP</div>
+        <div>
+          <div class="brand-title" id="brand-title">NORTH POLE BROADCASTING CO. · OBSERVATORY DESK</div>
+          <div class="brand-sub" id="brand-sub">Scenes 07–09 Governed Radio Data Show · Powered by Zetaris Unified Semantic Layer, Query Director &amp; Kafka</div>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="pill pill-rehearsal" data-testid="mode-badge">REHEARSAL · ILLUSTRATIVE GEOGRAPHY</span>
+        <span class="pill pill-role" data-testid="role-badge">ROLE: NP_SLEIGH_NAV_ELF</span>
+        <span class="pill pill-phase" data-testid="phase-badge" data-phase="watch">PHASE: WATCH</span>
+        <span class="pill pill-clock" data-testid="clock-badge">00:00.0</span>
+      </div>
+    </header>
+<main class="main-stage">
+      <!-- Left: 3D Earth Station (never covered by Field Mirror!) -->
+      <section class="earth-panel" data-testid="earth-panel">
+        <div class="earth-header">
+          <span id="earth-header-title">3D North Atlantic Telemetry Globe</span>
+          <span data-testid="renderer-label">WebGL 3D · Drag or Arrow Keys</span>
+        </div>
+        <div class="earth-canvas-wrap">
+          <div class="earth-mount" id="earth-mount" data-testid="earth-mount"></div>
+        </div>
+        <div class="earth-footer">
+          <span class="truth-chip" data-testid="truth-incident">incident: none</span>
+          <span class="truth-chip" data-testid="truth-route">route: none</span>
+          <span class="truth-chip" data-testid="truth-delivery">deliveryMarked: false</span>
+          <span class="truth-chip" data-testid="truth-clearance">safetyClearance: false</span>
+        </div>
+      </section>
+
+      <!-- Right: Brass Field Mirror + Governed Event & Provenance Log -->
+      <div class="right-column">
+        <section class="mirror-panel" data-testid="mirror-panel">
+          <div class="panel-heading">
+            <span>Brass Field Mirror &amp; Observatory Desk</span>
+            <span data-testid="audio-bus-badge">3-BUS AUDIO · -16 LUFS</span>
+          </div>
+          <div id="field-mirror-mount"></div>
+        </section>
+
+
+        <section class="prop-telemetry-panel" id="prop-telemetry-panel" data-testid="prop-telemetry-panel">
+          <div class="prop-card prop-receipt-card">
+            <div class="panel-heading">
+              <span id="prop-receipt-heading">Governed Virtualization Receipt</span>
+              <span class="prop-pill-purple"><span class="prop-beacon-dot is-emerald"></span>UNIFIED SEMANTIC LAYER</span>
+            </div>
+            <div class="prop-beacon-row" id="prop-receipt-beacons">
+              <span class="prop-beacon is-emerald" id="prop-beacon-fed"><span class="prop-beacon-dot is-emerald"></span>ZETARIS VIRTUALIZATION · LIVE</span>
+              <span class="prop-beacon is-emerald" id="prop-beacon-priv"><span class="prop-beacon-dot is-emerald"></span>PRIVACY LOCK · ACTIVE</span>
+            </div>
+            <div class="prop-kv-grid">
+              <div class="prop-kv-row">
+                <span class="prop-k">Persona</span>
+                <span class="prop-v"><strong class="prop-accent-purple" id="prop-persona-role">NP_SLEIGH_NAV_ELF</strong> · <span id="prop-persona-detail">Corridors &amp; waypoints only · Household PII masked</span></span>
+              </div>
+              <div class="prop-kv-row">
+                <span class="prop-k">Cross-Source Join</span>
+                <span class="prop-v"><strong id="prop-join-src1">Kafka Weather Stream</strong> + <strong id="prop-join-src2">S3 Parquet Routes</strong></span>
+              </div>
+              <div class="prop-kv-row">
+                <span class="prop-k">Execution</span>
+                <span class="prop-v" id="prop-execution-val">Unified Semantic Layer · Query Director (Query in Place · Pushdown)</span>
+              </div>
+              <div class="prop-kv-row">
+                <span class="prop-k">Freshness</span>
+                <span class="prop-v"><span id="prop-source-time">2026-12-24T22:13:50Z</span> · <span class="prop-fresh-badge" id="prop-fresh-badge">FRESH</span> · <strong id="prop-latency">142 ms</strong></span>
+              </div>
+              <div class="prop-kv-row" id="prop-rehearsal-row">
+                <span class="prop-k">Session</span>
+                <span class="prop-v"><span class="prop-rehearsal-chip" id="prop-session-chip">REHEARSAL · ILLUSTRATIVE GEOGRAPHY</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="prop-card prop-sector-card" id="prop-sector-card" data-phase="watch">
+            <div class="panel-heading">
+              <span id="prop-sector-title">North Atlantic Corridor Telemetry</span>
+              <span id="prop-sector-badge" class="prop-status-badge">NOMINAL</span>
+            </div>
+            <div class="prop-beacon-row" id="prop-sector-beacons">
+              <span class="prop-beacon is-emerald" id="prop-sector-b1"><span class="prop-beacon-dot is-emerald"></span>ZETARIS VIRTUALIZATION · LIVE</span>
+              <span class="prop-beacon is-emerald" id="prop-sector-b2"><span class="prop-beacon-dot is-emerald"></span>NOMINAL · CLEAR</span>
+            </div>
+            <div class="prop-metric-row">
+              <div class="prop-metric">
+                <div class="prop-metric-label">Sectors</div>
+                <div class="prop-metric-val" id="prop-sectors">NA-0412 · NA-0413 · NA-0414</div>
+              </div>
+              <div class="prop-metric">
+                <div class="prop-metric-label">Conditions</div>
+                <div class="prop-metric-val" id="prop-conditions">Clear · Nominal Watch</div>
+              </div>
+            </div>
+            <div class="prop-corridor-line" id="prop-corridor-line">
+              Planned Crossing: North Pole → Nuuk → St. John's → Edinburgh (Gold)
+            </div>
+            <div class="prop-signal-bar">
+              <span class="prop-signal-label"><span class="prop-live-dot" id="prop-live-dot"></span><span id="prop-signal-text">LIVE TELEMETRY FEED</span></span>
+              <div class="prop-sparkline" id="prop-sparkline" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="log-panel" data-testid="log-panel">
+          <div class="panel-heading">
+            <span id="prop-log-heading">Governed Event &amp; Provenance Log</span>
+            <span data-testid="cue-count-badge">CUES: 0</span>
+          </div>
+          <div class="log-list" id="event-log" data-testid="event-log"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Manual Control Rail (hidden in ?capture=1 video render mode) -->
+    <footer class="control-rail" data-testid="control-rail">
+      <div class="btn-group">
+        <button class="ctrl-btn primary" id="btn-branch-a">Play Branch A (Matching Detour)</button>
+        <button class="ctrl-btn primary" id="btn-branch-b">Play Branch B (Hold / No Route)</button>
+        <button class="ctrl-btn warn" id="btn-hold-branch-b" data-testid="btn-hold-branch-b">Hold (Branch B)</button>
+        <button class="ctrl-btn" id="btn-reset">Reset Watch</button>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn danger" id="btn-ev-storm">1. Event 01: Sev-5</button>
+        <button class="ctrl-btn" id="btn-ev-dup">2. Duplicate Sev-5</button>
+        <button class="ctrl-btn" id="btn-ev-pending">3. Pending/Conflict Route</button>
+        <button class="ctrl-btn" id="btn-ev-bypass">4. Matching ALT-B Route</button>
+        <button class="ctrl-btn" id="btn-role-switch">Role Switch Reset</button>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn" id="btn-mute">Mute: Off</button>
+        <button class="ctrl-btn" id="btn-captions">Captions: On</button>
+        <button class="ctrl-btn" id="btn-fallback2d">2D Fallback: Off</button>
+        <label class="ctrl-select-wrap" for="select-theme" title="Mission Control Graphic Theme">
+          <span class="ctrl-select-label">Theme</span>
+          <select class="ctrl-select" id="select-theme" data-testid="theme-select">
+            <option value="northpole">North Pole</option>
+            <option value="flight-ops">Flight Ops</option>
+            <option value="tactical">Tactical</option>
+            <option value="executive">Executive</option>
+          </select>
+        </label>
+        <label class="ctrl-select-wrap" for="select-scenario" title="Mission Control Scenario">
+          <span class="ctrl-select-label">Scenario</span>
+          <select class="ctrl-select" id="select-scenario" data-testid="scenario-select">
+            <option value="northpole">North Pole</option>
+            <option value="atlantic-cargo">Atlantic Cargo</option>
+            <option value="defense-corridor">Defense Corridor</option>
+          </select>
+        </label>
+        <label class="ctrl-select-wrap" for="select-vehicle-icon" title="Route Vehicle Icon">
+          <span class="ctrl-select-label">Icon</span>
+          <select class="ctrl-select" id="select-vehicle-icon" data-testid="vehicle-icon-select">
+            <option value="sleigh">Sleigh</option>
+            <option value="airplane">Airplane</option>
+            <option value="ship">Ship</option>
+            <option value="none">Off</option>
+          </select>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+
+    <!-- Scene 02 · The World in Her Hands — Global 12-Region Command Summary HUD (hidden unless body.world-summary-mode) -->
+    <div class="world-summary-hud" id="world-summary-hud" aria-live="polite">
+      <div class="ws-plaque ws-plaque-hero">
+        <div class="ws-plaque-header">
+          <span class="ws-kicker" id="ws-hero-kicker">SCENE 02 · MISSION CONTROL OBSERVATORY</span>
+          <span class="ws-status-chip" id="ws-status-chip">CONNECTING · ZETARIS 2.4.3.1</span>
+        </div>
+        <h1 class="ws-title" id="ws-hero-title">THE WORLD IN HER HANDS</h1>
+        <div class="ws-hero-metric">
+          <div class="ws-hero-label-row"><span class="ws-hero-label" id="ws-hero-label">REGISTERED RECIPIENTS</span><span class="ws-hero-pct" id="ws-hero-pct"></span></div>
+          <div class="ws-hero-value" id="ws-recipients-val">0</div>
+          <div class="ws-truth-badge" id="ws-truth-badge">REGISTERED RECIPIENTS · NOT COMPLETED DELIVERIES</div>
+        </div>
+        <div class="ws-kpi-grid" id="ws-kpi-grid">
+          <div class="ws-kpi-cell ws-kpi-missed-cell" id="ws-kpi-missed-cell">
+            <span class="ws-kpi-label">MISSED</span>
+            <span class="ws-kpi-val" id="ws-missed-val">0</span>
+          </div>
+          <div class="ws-kpi-cell">
+            <span class="ws-kpi-label" id="ws-regions-label">REGIONS LIT</span>
+            <span class="ws-kpi-val" id="ws-regions-val">0 / 12</span>
+          </div>
+          <div class="ws-kpi-cell">
+            <span class="ws-kpi-label">COUNTRIES</span>
+            <span class="ws-kpi-val" id="ws-countries-val">0</span>
+          </div>
+          <div class="ws-kpi-cell">
+            <span class="ws-kpi-label">SECTORS</span>
+            <span class="ws-kpi-val" id="ws-sectors-val">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-plaque ws-plaque-gov">
+        <div class="ws-plaque-header">
+          <span class="ws-kicker">ZETARIS AI DATA HARNESS</span>
+          <span class="ws-latency-chip" id="ws-latency-val">-- ms</span>
+        </div>
+        <div class="ws-gov-title">Unified Semantic Layer · Query Director</div>
+        <div class="ws-gov-row"><span class="ws-gov-k">VIEW</span><span class="ws-gov-v">north_pole_command_summary</span></div>
+        <div class="ws-gov-row"><span class="ws-gov-k" id="ws-gov-row2-k">PARQUET</span><span class="ws-gov-v" id="ws-gov-row2-v">NP_ROUTE_CACHE_S3.global_delivery_sectors</span></div>
+        <div class="ws-gov-row"><span class="ws-gov-k">GOVERNANCE</span><span class="ws-gov-v">READ-ONLY · ZERO HOUSEHOLD PII</span></div>
+        <div class="ws-gov-invariant" id="ws-invariant-line">deliveryMarked: false · regions light only when live summary returns</div>
+      </div>
+
+      <div class="ws-plaque ws-plaque-regions">
+        <div class="ws-plaque-header">
+          <span class="ws-kicker">12-REGION COMMAND LEDGER</span>
+          <span class="ws-ledger-sub" id="ws-ledger-sub">AWAITING LIVE SUMMARIES</span>
+        </div>
+        <div class="ws-region-grid" id="ws-region-list"></div>
+      </div>
+
+      <div class="ws-plaque ws-plaque-sleigh" id="ws-plaque-sleigh">
+        <div class="ws-plaque-header">
+          <span class="ws-kicker" id="ws-sleigh-kicker">SLEIGH TELEMETRY · FINAL LEG</span>
+          <span class="ws-status-chip is-live" id="ws-sleigh-chip">FINAL APPROACH</span>
+        </div>
+        <div class="ws-sleigh-status" id="ws-sleigh-status">FINAL STOP · EDINBURGH · APPROACHING...</div>
+        <div class="ws-sleigh-sub" id="ws-sleigh-sub">EDINBURGH, SCOTLAND · 55.95° N, 3.19° W · 12 REGIONS VERIFIED</div>
+        <div class="ws-progress-track">
+          <div class="ws-progress-fill" id="ws-progress-fill" style="width: 99.99%"></div>
+        </div>
+      </div>
+    </div>
+
+  <script type="module" src="./app.js"></script>
+<a id="npGlobeMasterPill" href="http://localhost:8500" style="position:fixed;top:12px;left:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:rgba(5,13,32,0.82);border:1px solid rgba(230,194,120,0.45);color:#f5d996;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;font-size:12px;font-weight:600;text-decoration:none;backdrop-filter:blur(6px);">&larr; Master</a>
+<script>fetch("/health").then(r=>r.json()).then(d=>{if(d&&d.master_url)document.getElementById("npGlobeMasterPill").href=d.master_url;}).catch(()=>{});</script>
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('cleanSphere')==='1'||q.get('embed')==='1'||q.get('mode')==='prop'){var e=document.getElementById('npGlobeMasterPill');if(e)e.style.display='none';}})();<\/script>
+</body>
+</html>

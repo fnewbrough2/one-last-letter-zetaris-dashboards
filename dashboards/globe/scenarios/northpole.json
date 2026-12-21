@@ -1,0 +1,54 @@
+{
+  "id": "northpole",
+  "label": "North Pole",
+  "defaultTheme": "northpole",
+  "defaultIcon": "sleigh",
+  "pageTitle": "North Pole Broadcasting Co. · Scenes 07–09 Playable Proof (Order 08)",
+  "emblem": "NP",
+  "brandTitle": "NORTH POLE BROADCASTING CO. · OBSERVATORY DESK",
+  "brandSub": "Scenes 07–09 Governed Radio Data Show · Powered by Zetaris Unified Semantic Layer, Query Director & Kafka",
+  "earthHeader": "3D North Atlantic Telemetry Globe",
+  "calloutId": "SANTA-01 · SLEIGH TELEMETRY",
+  "role": "NP_SLEIGH_NAV_ELF",
+  "personaDetail": "Corridors & waypoints only · Household PII masked",
+  "virtualizedJoinSources": [
+    "Kafka Weather Stream",
+    "S3 Parquet Routes"
+  ],
+  "execution": "Unified Semantic Layer · Query Director (Query in Place · Pushdown)",
+  "receiptHeading": "Governed Virtualization Receipt",
+  "logHeading": "Governed Event & Provenance Log",
+  "beacons": {
+    "virtualizationLive": "ZETARIS VIRTUALIZATION · LIVE",
+    "virtualizationEngaged": "ZETARIS ENGAGED",
+    "privacyActive": "PRIVACY LOCK · ACTIVE",
+    "bypassCleared": "NORTHERN LINE · CLEARED"
+  },
+  "phases": {
+    "watch": {
+      "sectorTitle": "North Atlantic Observatory Watch",
+      "sectorBadge": "NOMINAL · CLEAR",
+      "corridorLine": "Planned Crossing: North Pole → Nuuk → St. John's → Edinburgh (Gold)",
+      "calloutRoute": "Planned: Nuuk → St. John's → Edinburgh",
+      "conditions": "Clear · Feeds Online"
+    },
+    "storm": {
+      "sectorTitle": "Severity-5 North Atlantic Blizzard",
+      "sectorBadge": "SEV-5 · CRIMSON",
+      "corridorLine": "Hazard Active over Atlantic Crossing · Duplicate Sev-5 Alarm Guard Armed",
+      "calloutRoute": "Blocked: Nuuk → St. John's → Edinburgh (Sev-5)"
+    },
+    "bypass": {
+      "sectorTitle": "Authorized Northern Bypass · ALT-B",
+      "sectorBadge": "BYPASS · ALT-B",
+      "corridorLine": "Authorized Corridor ALT-B: Nuuk → Reykjavik → Edinburgh (Unified Semantic Layer + S3 Parquet)",
+      "calloutRoute": "ALT-B Corridor: Nuuk → Reykjavik → Edinburgh"
+    },
+    "hold": {
+      "sectorTitle": "HOLD AUTHORIZED · NO DETOUR",
+      "sectorBadge": "HOLD · FAIL-CLOSED",
+      "corridorLine": "ROUTE CACHE STALE / CONFLICTING DETOUR — FAIL-CLOSED · Unified Semantic Layer + Query Director blocked unverified reroute · Household PII masked",
+      "calloutRoute": "HOLD AT NUUK · FAIL-CLOSED (No Verified Detour)"
+    }
+  }
+}

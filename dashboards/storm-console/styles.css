@@ -1,0 +1,795 @@
+/* North Pole Observatory · Antique-Brass Flight-Deck Binnacle
+ * 1920x1080 Cinema Prop & Live Kafka Telemetry Console
+ */
+:root {
+  --obs-sky-top: #040c21;
+  --obs-sky-mid: #081838;
+  --obs-sky-bot: #120f1e;
+  --walnut-deep: #140e0b;
+  --walnut-mid: #211610;
+  --obsidian-panel: rgba(8, 13, 25, 0.88);
+  --obsidian-dial: #060d1c;
+
+  --brass-dark: #543519;
+  --brass-mid: #9e6c38;
+  --brass-bright: #dfba7a;
+  --brass-highlight: #fae0a8;
+  --brass-line: rgba(223, 186, 122, 0.42);
+  --brass-line-strong: rgba(235, 198, 130, 0.72);
+
+  --candle-gold: #f7c17a;
+  --ivory-text: #f6ead4;
+  --muted-gold: #c6ab81;
+
+  --emerald: #2ee6a6;
+  --emerald-dim: rgba(46, 230, 166, 0.16);
+  --cyan-data: #48e5ff;
+  --amber: #f5b642;
+  --amber-dim: rgba(245, 182, 66, 0.16);
+  --crimson: #ff3b4e;
+  --crimson-bright: #ff6675;
+  --crimson-dim: rgba(255, 59, 78, 0.22);
+  --frost-blue: #8ce4ff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--obs-sky-top);
+  color: var(--ivory-text);
+  font-family: "Inter", "Segoe UI", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 920px 540px at 50% 56%, rgba(247, 193, 122, 0.11) 0%, rgba(16, 24, 48, 0.04) 55%, transparent 100%),
+    radial-gradient(ellipse 680px 360px at 14% 8%, rgba(22, 138, 128, 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 680px 360px at 86% 8%, rgba(24, 118, 146, 0.22) 0%, transparent 72%),
+    linear-gradient(180deg, #040c21 0%, #071636 42%, #110f1f 100%);
+}
+
+/* Canvas ambient starfield, snow motes, aurora shimmer & micro-grain anti-banding */
+#ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle crimson atmospheric wash when Storm Severity hits SEV 5 */
+.storm-alert-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 1040px 680px at 50% 58%, rgba(255, 42, 68, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 1800px 1040px at 50% 50%, transparent 55%, rgba(180, 18, 42, 0.24) 100%);
+}
+
+/* Main Sculpted Dark Walnut & Riveted Antique-Brass Binnacle Console */
+.binnacle-frame {
+  position: absolute;
+  left: 26px;
+  top: 20px;
+  width: 1868px;
+  height: 1040px;
+  z-index: 3;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(24, 18, 15, 0.90) 0%, rgba(12, 14, 24, 0.93) 14%, rgba(8, 12, 22, 0.95) 88%, rgba(20, 14, 11, 0.94) 100%);
+  border: 2.5px solid #b88446;
+  box-shadow:
+    0 0 0 1px rgba(42, 24, 10, 0.95),
+    0 0 0 5px rgba(158, 108, 56, 0.42),
+    0 0 0 7px rgba(24, 14, 8, 0.95),
+    0 20px 64px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(250, 224, 168, 0.55),
+    inset 0 -2px 16px rgba(0, 0, 0, 0.82),
+    inset 0 0 70px rgba(247, 193, 122, 0.06);
+}
+
+/* Decorative SVG overlay for corner brass plates, rivets, Christmas holly/pine filigree & capillary feed pipes */
+.binnacle-filigree-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Content Grid inside Binnacle */
+.console-grid {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  padding: 16px 26px 14px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ================= ROW 1: TOP BRASS NAMEPLATE ================= */
+.top-header {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(44, 30, 18, 0.86) 0%, rgba(19, 15, 16, 0.92) 100%);
+  border: 1.5px solid rgba(214, 170, 104, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 224, 168, 0.36),
+    0 4px 18px rgba(0, 0, 0, 0.48);
+}
+
+.brand-plate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.observatory-crest {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title-main {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  color: #fae0a8;
+  text-shadow: 0 1px 6px rgba(247, 193, 122, 0.32);
+  line-height: 1.05;
+}
+
+.title-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.1px;
+  color: var(--muted-gold);
+  text-transform: uppercase;
+}
+
+/* Brass Jewel Indicator Lamps */
+.jewel-bank {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.jewel-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid rgba(214, 170, 104, 0.36);
+}
+
+.jewel-lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid #d9b06c;
+  background: #232833;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.jewel-lamp.emerald.on {
+  background: radial-gradient(circle at 35% 35%, #b8ffe6 0%, #2ee6a6 48%, #0a6e4c 100%);
+  box-shadow: 0 0 10px rgba(46, 230, 166, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+.jewel-lamp.amber.on {
+  background: radial-gradient(circle at 35% 35%, #fff0b8 0%, #f5b642 48%, #8f5608 100%);
+  box-shadow: 0 0 10px rgba(245, 182, 66, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+.jewel-lamp.crimson.on {
+  background: radial-gradient(circle at 35% 35%, #ffc2c8 0%, #ff3b4e 48%, #8c0c1b 100%);
+  box-shadow: 0 0 14px rgba(255, 59, 78, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+}
+
+.jewel-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: #e8d5b3;
+}
+
+.gov-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 46, 42, 0.78) 0%, rgba(9, 24, 30, 0.92) 100%);
+  border: 1.2px solid rgba(46, 230, 166, 0.52);
+  box-shadow: inset 0 1px 0 rgba(160, 255, 224, 0.24), 0 0 16px rgba(46, 230, 166, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+  color: #b9ffe8;
+  white-space: nowrap;
+}
+
+.gov-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+}
+
+/* ================= ROW 2: ZETARIS LIVE DATA-FLOW OPTICAL CONDUIT ================= */
+.conduit-manifold {
+  position: relative;
+  height: 84px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(12, 18, 34, 0.94) 0%, rgba(7, 11, 22, 0.96) 100%);
+  border: 1.5px solid rgba(218, 174, 106, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 224, 168, 0.30),
+    inset 0 0 24px rgba(0, 0, 0, 0.65),
+    0 6px 20px rgba(0, 0, 0, 0.45);
+  display: grid;
+  grid-template-columns: 332px 118px 1fr 118px 368px;
+  align-items: center;
+  padding: 0 12px;
+  overflow: hidden;
+}
+
+.conduit-node {
+  height: 66px;
+  border-radius: 10px;
+  padding: 7px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  position: relative;
+}
+
+.node-kafka {
+  background: linear-gradient(135deg, rgba(10, 32, 48, 0.92) 0%, rgba(7, 16, 30, 0.95) 100%);
+  border: 1.2px solid rgba(72, 229, 255, 0.46);
+  box-shadow: inset 0 1px 0 rgba(160, 240, 255, 0.22), 0 0 16px rgba(72, 229, 255, 0.12);
+}
+
+.node-zetaris {
+  background:
+    radial-gradient(ellipse 320px 64px at 50% 50%, rgba(247, 193, 122, 0.16) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(36, 26, 16, 0.95) 0%, rgba(14, 18, 28, 0.97) 100%);
+  border: 1.8px solid #e0b771;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 188, 0.45),
+    0 0 22px rgba(247, 193, 122, 0.22);
+  padding: 6px 15px;
+}
+
+.node-instruments {
+  background: linear-gradient(135deg, rgba(30, 16, 22, 0.92) 0%, rgba(11, 14, 24, 0.95) 100%);
+  border: 1.2px solid rgba(235, 186, 108, 0.46);
+  box-shadow: inset 0 1px 0 rgba(250, 224, 168, 0.20);
+}
+
+.node-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.node-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.45px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.node-kafka .node-kicker { color: #7ceeff; }
+.node-zetaris .node-kicker { color: #fae0a8; font-size: 11px; letter-spacing: 1.1px; white-space: nowrap; }
+.node-instruments .node-kicker { color: #f7c17a; }
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.pulse-dot.cyan { background: var(--cyan-data); box-shadow: 0 0 9px var(--cyan-data); }
+.pulse-dot.gold { background: var(--candle-gold); box-shadow: 0 0 10px var(--candle-gold); }
+.pulse-dot.crimson { background: var(--crimson); box-shadow: 0 0 10px var(--crimson); }
+
+.node-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.6px;
+}
+
+.badge-cyan {
+  color: #9bf3ff;
+  background: rgba(72, 229, 255, 0.14);
+  border: 1px solid rgba(72, 229, 255, 0.36);
+}
+
+.badge-emerald {
+  color: #a6ffe0;
+  background: rgba(46, 230, 166, 0.14);
+  border: 1px solid rgba(46, 230, 166, 0.42);
+}
+
+.badge-gold {
+  color: #fce2b1;
+  background: rgba(247, 193, 122, 0.14);
+  border: 1px solid rgba(247, 193, 122, 0.40);
+}
+
+.node-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 11.5px;
+  color: #d6dfee;
+}
+
+.node-mono-accent {
+  color: #fae0a8;
+  font-weight: 700;
+}
+
+.zetaris-ticker {
+  margin-top: 2px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(4, 8, 17, 0.86);
+  border: 1px solid rgba(214, 170, 104, 0.32);
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 11.2px;
+  color: #9ff0ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.ticker-sev {
+  font-weight: 800;
+  color: var(--amber);
+}
+.ticker-sev.crit {
+  color: var(--crimson-bright);
+}
+
+/* Optical Glass Tube Bridges between Conduit Nodes */
+.optical-tube-wrap {
+  width: 118px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.optical-tube-canvas {
+  width: 118px;
+  height: 44px;
+  display: block;
+}
+
+/* ================= ROW 3: MAIN 3-WING INSTRUMENT DECK ================= */
+.deck-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 492px 792px 492px;
+  gap: 18px;
+  min-height: 0;
+  position: relative;
+}
+
+.wing {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* Left Wing splits into tall Barometer + 2 stacked dials */
+.left-wing-grid {
+  display: grid;
+  grid-template-columns: 174px 304px;
+  gap: 14px;
+  height: 100%;
+}
+
+.left-dials-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+/* Shared Brass Instrument Housing Card */
+.inst-card {
+  position: relative;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 260px 180px at 50% 42%, rgba(16, 28, 54, 0.72) 0%, rgba(7, 11, 22, 0.94) 100%);
+  border: 1.5px solid rgba(206, 160, 94, 0.54);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 224, 168, 0.32),
+    inset 0 0 28px rgba(0, 0, 0, 0.65),
+    0 8px 24px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 11px 12px;
+  overflow: hidden;
+}
+
+.inst-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.inst-title {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 1.45px;
+  color: #f3d59c;
+  text-transform: uppercase;
+}
+
+.inst-tag {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--muted-gold);
+}
+
+/* Recessed Mechanical Brass Drum Readout */
+.drum-readout {
+  width: 100%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #050810 0%, #0d1322 50%, #050810 100%);
+  border: 1.2px solid rgba(206, 160, 94, 0.52);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(250, 224, 168, 0.22);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drum-val {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fae0a8;
+  letter-spacing: 0.6px;
+}
+
+.drum-val.crit {
+  color: #ff6272;
+  text-shadow: 0 0 12px rgba(255, 59, 78, 0.55);
+}
+
+.drum-val.frost {
+  color: #9be8ff;
+  text-shadow: 0 0 10px rgba(140, 228, 255, 0.45);
+}
+
+.drum-status {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--emerald);
+}
+
+.drum-status.warn { color: var(--amber); }
+.drum-status.crit { color: var(--crimson-bright); }
+.drum-status.frost { color: var(--frost-blue); }
+
+/* Centerpiece Hero Binnacle Compass */
+.hero-compass-card {
+  position: relative;
+  height: 100%;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(28, 42, 74, 0.48) 0%, rgba(9, 13, 25, 0.92) 64%, rgba(6, 9, 18, 0.96) 100%);
+  border: 2px solid rgba(223, 186, 122, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 224, 168, 0.42),
+    inset 0 0 60px rgba(0, 0, 0, 0.72),
+    0 12px 38px rgba(0, 0, 0, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px 14px 18px;
+  overflow: hidden;
+}
+
+.hero-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.hero-title {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  white-space: nowrap;
+  color: #fae0a8;
+  text-transform: uppercase;
+}
+
+.hero-sev-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.3px solid rgba(46, 230, 166, 0.55);
+  background: rgba(16, 48, 38, 0.78);
+  color: #a9ffe2;
+}
+
+.hero-sev-pill.warn {
+  border-color: rgba(245, 182, 66, 0.68);
+  background: rgba(66, 44, 10, 0.82);
+  color: #ffe3a3;
+}
+
+.hero-sev-pill.crit {
+  border-color: rgba(255, 72, 92, 0.86);
+  background: rgba(94, 14, 26, 0.88);
+  color: #ffd0d6;
+  box-shadow: 0 0 18px rgba(255, 59, 78, 0.45);
+}
+
+.hero-canvas-wrap {
+  position: relative;
+  width: 636px;
+  height: 636px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#hero-compass-canvas {
+  width: 636px;
+  height: 636px;
+  display: block;
+}
+
+.hero-drum-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 12px;
+  z-index: 2;
+}
+
+.hero-drum-cell {
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #040710 0%, #0d1323 50%, #040710 100%);
+  border: 1.3px solid rgba(214, 170, 104, 0.56);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.hero-drum-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--muted-gold);
+  text-transform: uppercase;
+}
+
+.hero-drum-value {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fae0a8;
+  letter-spacing: 0.8px;
+}
+
+.hero-drum-value.crit {
+  color: #ff6272;
+  text-shadow: 0 0 14px rgba(255, 59, 78, 0.62);
+}
+
+/* Right Wing: Top 2 circular dials + Bottom Kafka Oscilloscope & Sector Matrix */
+.right-top-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  height: 356px;
+}
+
+.osc-card {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 14px 12px 14px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.osc-canvas-frame {
+  width: 100%;
+  height: 176px;
+  border-radius: 10px;
+  background: #040a16;
+  border: 1.4px solid rgba(206, 160, 94, 0.52);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(120, 220, 255, 0.12);
+  overflow: hidden;
+  position: relative;
+}
+
+#osc-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sector-matrix {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.sector-tile {
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(6, 11, 22, 0.88);
+  border: 1.2px solid rgba(206, 160, 94, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sector-tile.crit {
+  border-color: rgba(255, 68, 88, 0.72);
+  background: rgba(54, 10, 18, 0.62);
+  box-shadow: inset 0 0 14px rgba(255, 40, 65, 0.22);
+}
+
+.sector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sector-name {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fae0a8;
+}
+
+.sector-jewel {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #d7ad74;
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(245, 182, 66, 0.75);
+}
+
+.sector-jewel.crit {
+  background: var(--crimson);
+  box-shadow: 0 0 12px rgba(255, 59, 78, 0.95);
+}
+
+.sector-metrics {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 10.8px;
+  color: #cfd9ea;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sector-badge {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--amber);
+}
+
+.sector-badge.crit {
+  color: var(--crimson-bright);
+}
+
+.osc-meta-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 10.5px;
+  color: var(--muted-gold);
+  padding-top: 2px;
+  border-top: 1px solid rgba(206, 160, 94, 0.22);
+}
+
+/* ================= ROW 4: BOTTOM ARCHITECTURAL STRIP ================= */
+.bottom-strip {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(22, 16, 14, 0.88) 0%, rgba(11, 13, 21, 0.94) 100%);
+  border: 1.2px solid rgba(206, 160, 94, 0.44);
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+}
+
+.strip-left { color: #9ff0d6; }
+.strip-center { color: #fae0a8; }
+.strip-right { color: #93e9ff; }

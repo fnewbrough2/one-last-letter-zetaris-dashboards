@@ -211,6 +211,44 @@
           </div>
         </div>
 
+        <section id="trendCard" class="trend-card" aria-label="Naughty and Nice Daily Trend Dec 1 to Dec 24">
+          <div class="trend-head">
+            <div class="trend-head-left">
+              <div id="trendSubtitle" class="panel-kicker">GLOBAL · ALL 12 REGIONS (250,000 HOUSEHOLDS) · QUERIED IN PLACE</div>
+              <h2 id="trendTitle" class="trend-title">Naughty &amp; Nice Daily Trend · Dec 1 – Dec 24</h2>
+            </div>
+            <div class="trend-pills">
+              <span id="trendPiiBadge" class="mini-pill pill-gold">FULL CLEARANCE · 12 REGIONS UNMASKED</span>
+              <span id="trendNavPolicyPill" class="mini-pill pill-policy-lock hidden">ROW FILTER ACTIVE: NORTH_ATLANTIC</span>
+            </div>
+          </div>
+
+          <div class="trend-legend-strip">
+            <div class="trend-stat-pill stat-nice">
+              <span class="stat-dot dot-nice"></span>
+              <span class="stat-name">NICE LIST</span>
+              <strong id="trendNiceVal" class="stat-val mono-num">94.2%</strong>
+              <span id="trendNiceDelta" class="stat-delta nice-delta">235,500 · +2.8% Dec</span>
+            </div>
+            <div class="trend-stat-pill stat-naughty">
+              <span class="stat-dot dot-naughty"></span>
+              <span class="stat-name">NAUGHTY / REVIEW</span>
+              <strong id="trendNaughtyVal" class="stat-val mono-num">5.8%</strong>
+              <span id="trendNaughtyDelta" class="stat-delta naughty-delta">14,500 · -2.8% Dec</span>
+            </div>
+            <div class="trend-month-badge">
+              <span class="month-kicker">WINDOW</span>
+              <strong id="trendCurMonth" class="month-val mono-num">DEC 24</strong>
+              <span class="month-range">DEC 01 → DEC 24</span>
+            </div>
+          </div>
+
+          <div class="trend-chart-wrap" id="trendChartWrap">
+            <svg id="trendSvg" class="trend-svg" viewBox="0 0 1120 248" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Naughty vs Nice December 1 to 24 Daily Line Chart"></svg>
+            <div id="trendTooltip" class="trend-tooltip hidden" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
         <div class="manifest-wrap">
           <div class="manifest-header">
             <div>
@@ -247,43 +285,6 @@
             </div>
           </div>
         </div>
-
-        <section id="trendCard" class="trend-card" aria-label="Naughty vs Nice Children 12-Month Trend">
-          <div class="trend-head">
-            <div class="trend-head-left">
-              <div class="panel-kicker">GLOBAL AGGREGATE TELEMETRY · 2.10B REGISTERED RECIPIENTS</div>
-              <h2 class="trend-title">Naughty vs. Nice Children · 12-Month Trend</h2>
-            </div>
-            <div class="trend-pills">
-              <span id="trendPiiBadge" class="mini-pill pill-gold">AGGREGATE TREND · ZERO HOUSEHOLD PII</span>
-              <span id="trendNavPolicyPill" class="mini-pill pill-policy-lock hidden">ZERO TRUST POLICY · ROW-LEVEL SPLIT WITHHELD FOR NAV ROLE</span>
-            </div>
-          </div>
-
-          <div class="trend-legend-strip">
-            <div class="trend-stat-pill stat-nice">
-              <span class="stat-dot dot-nice"></span>
-              <span class="stat-name">NICE CHILDREN</span>
-              <strong id="trendNiceVal" class="stat-val mono-num">1.62B</strong>
-              <span id="trendNiceDelta" class="stat-delta nice-delta">77.1% · +0M YTD</span>
-            </div>
-            <div class="trend-stat-pill stat-naughty">
-              <span class="stat-dot dot-naughty"></span>
-              <span class="stat-name">NAUGHTY CHILDREN</span>
-              <strong id="trendNaughtyVal" class="stat-val mono-num">480M</strong>
-              <span id="trendNaughtyDelta" class="stat-delta naughty-delta">22.9% · 0M YTD</span>
-            </div>
-            <div class="trend-month-badge">
-              <span class="month-kicker">CHECKPOINT</span>
-              <strong id="trendCurMonth" class="month-val mono-num">JAN</strong>
-              <span class="month-range">JAN → DEC</span>
-            </div>
-          </div>
-
-          <div class="trend-chart-wrap">
-            <svg id="trendSvg" class="trend-svg" viewBox="0 0 1180 258" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated Naughty vs Nice Children Line Chart"></svg>
-          </div>
-        </section>
 
         <div class="receipt-bar">
           <div class="receipt-left">

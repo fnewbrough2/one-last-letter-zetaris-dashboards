@@ -132,6 +132,45 @@ def main() -> int:
             assert p(data), f"predicate failed on keys={list(data.keys())}"
         check(f"JSON {label}", _run_json)
 
+    def _check_varied_inventories():
+        # Verify Command Centre workshop categories have genuinely varied, non-identical inventories
+        code, body = http_get(f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/overview?persona=santa")
+        assert code == 200, f"HTTP {code}"
+        d = json.loads(body)
+        w_rows = (d.get("workshop") or {}).get("rows") or []
+        assert len(w_rows) >= 6, f"expected >=6 workshop categories, got {len(w_rows)}"
+        stocks = [int(r.get("units_on_hand") or 0) for r in w_rows]
+        assert len(set(stocks)) >= 6, f"category inventories must be varied, got {stocks}"
+        assert max(stocks) > min(stocks) * 2, f"inventory spread too flat: min={min(stocks)}, max={max(stocks)}"
+
+        # Verify Workshop Gauge categories also have varied inventories
+        code2, body2 = http_get(f"http://127.0.0.1:{WORKSHOP_LEDGER_PORT}/api/workshop?source=rehearsal")
+        assert code2 == 200, f"HTTP {code2}"
+        d2 = json.loads(body2)
+        items = [it for it in (d2.get("items") or []) if it.get("stock") is not None]
+        assert len(items) >= 6, f"expected >=6 known workshop items, got {len(items)}"
+        w_stocks = [int(it["stock"]) for it in items]
+        assert len(set(w_stocks)) >= 6, f"workshop stocks must be varied, got {w_stocks}"
+    check("DATA Varied non-identical category inventories", _check_varied_inventories)
+
+    def _check_naughty_nice_trend():
+        # Verify Santa gets 24-day Dec 1-24 global trend
+        code, body = http_get(f"http://127.0.0.1:{WORKSHOP_LEDGER_PORT}/api/ledger?source=rehearsal&role=santa")
+        assert code == 200, f"HTTP {code}"
+        d = json.loads(body)
+        trend = d.get("naughty_nice_trend")
+        assert isinstance(trend, dict) and len(trend.get("points") or []) == 24, "missing 24-day naughty_nice_trend for santa"
+        assert trend.get("scope") == "GLOBAL"
+
+        # Verify Nav Elf gets North Atlantic row-filtered trend
+        code2, body2 = http_get(f"http://127.0.0.1:{WORKSHOP_LEDGER_PORT}/api/ledger?source=rehearsal&role=nav_elf")
+        assert code2 == 200, f"HTTP {code2}"
+        d2 = json.loads(body2)
+        trend2 = d2.get("naughty_nice_trend")
+        assert isinstance(trend2, dict) and len(trend2.get("points") or []) == 24, "missing 24-day naughty_nice_trend for nav_elf"
+        assert trend2.get("scope") == "NORTH_ATLANTIC" and trend2.get("row_filter_active") is True
+    check("DATA Marcus Privacy Ledger naughty_nice_trend (Santa + Nav Elf)", _check_naughty_nice_trend)
+
     def _post_raw():
         code, body = http_post_json(f"http://127.0.0.1:{COMMAND_CENTRE_PORT}/api/governance/test-raw", {"persona": "nav_elf"})
         assert code == 200

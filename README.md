@@ -73,7 +73,7 @@ Zetaris acts as the **AI Data Harness**—a governed **data virtualization** lay
 - **MySQL 8.4** (`NP_POST_OFFICES`) — Global wish letters and regional post-office demand
 - **S3 / RustFS Parquet** (`np_s3_parquet`) — Naughty/Nice records and sleigh route corridors
 - **Apache Kafka** (`weather_alerts_stream` & `sleigh_telemetry_stream`) — Real-time North Atlantic storm alerts and sleigh telemetry
-- **Query Director** — Automatically routes each query to the best, most cost-efficient engine (Spark or Presto) with **push down to sources**
+- **Query Director** — Automatically routes each query to the best, most cost-efficient engine (Apache Spark + source pushdown) with **push down to sources**
 - **Unified Semantic Layer** — Exposes governed SQL views (`north_pole_command_summary`, `sleigh_sector_readiness`, `recipient_delivery_manifest`) enforcing deny-by-default access, regex column masking, NULL deny, column hiding, and row-level filters
 
 Read the full architectural walkthrough and Mermaid diagram in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.

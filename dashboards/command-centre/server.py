@@ -28,8 +28,20 @@ from urllib.request import Request, urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+REPO_ROOT = os.path.dirname(ROOT)
 WEB = os.path.join(HERE, "web")
-ENV_PATH = os.environ.get("NP_ENV_FILE") or os.path.join(ROOT, ".env")
+def _resolve_env_path():
+    if os.environ.get("NP_ENV_FILE"):
+        return os.environ["NP_ENV_FILE"]
+    for cand in (
+        os.path.join(REPO_ROOT, "stack", ".env"),
+        os.path.join(REPO_ROOT, ".env"),
+        os.path.join(ROOT, ".env"),
+    ):
+        if os.path.isfile(cand):
+            return cand
+    return os.path.join(REPO_ROOT, ".env")
+ENV_PATH = _resolve_env_path()
 HOST = os.environ.get("NP_DASH_HOST", "127.0.0.1")
 PORT = int(os.environ.get("COMMAND_CENTRE_PORT") or os.environ.get("NP_DASH_PORT") or "8510")
 MASTER_PORT = int(os.environ.get("MASTER_PORT") or "8500")
@@ -58,7 +70,37 @@ def load_env(path):
 ENV = load_env(ENV_PATH)
 BASE = ENV["ZETARIS_URL"].rstrip("/")
 
-_ZETARIS_CACHE = {"ts": 0.0, "live": False}
+_ZETARIS_CACHE = {"ts": 0.0, "live": False, "reason": ""}
+
+def _cred_ok(val):
+    v = (val or "").strip()
+    return bool(v) and v.upper() != "REPLACE_ME" and "YOUR_" not in v.upper()
+
+def has_valid_zetaris_creds(persona="santa"):
+    p = PERSONAS.get(persona) or PERSONAS["santa"]
+    return _cred_ok(ENV.get(p["email_key"])) and _cred_ok(ENV.get(p["pass_key"]))
+
+def _probe_zetaris_live():
+    if not has_valid_zetaris_creds("santa"):
+        return False, "Zetaris credentials not configured in .env (running rehearsal preview)"
+    try:
+        login_url = BASE + "/api/proxy/auth/login"
+        payload = json.dumps({
+            "email": ENV.get("NP_Z_SANTA_EMAIL", ""),
+            "password": ENV.get("NP_Z_SANTA_PASSWORD", ""),
+        }).encode("utf-8")
+        req = Request(login_url, data=payload, headers={"Content-Type": "application/json", "Accept": "application/json"}, method="POST")
+        with urlopen(req, timeout=1.5) as resp:
+            if 200 <= resp.status < 300:
+                body = json.loads(resp.read().decode("utf-8", "replace") or "{}")
+                tok = body.get("token") or (body.get("data") or {}).get("token") or body.get("access_token")
+                if tok:
+                    return True, ""
+            return False, f"Zetaris auth returned HTTP {resp.status}"
+    except HTTPError as e:
+        return False, f"Zetaris auth returned HTTP {e.code}"
+    except Exception as e:
+        return False, f"Zetaris unreachable: {scrub(str(e))[:140]}"
 
 def use_rehearsal_mode():
     if DASHBOARD_MODE == "rehearsal":
@@ -66,20 +108,47 @@ def use_rehearsal_mode():
     if DASHBOARD_MODE == "live":
         return False
     now = time.monotonic()
-    if now - _ZETARIS_CACHE["ts"] < 4.0:
+    if now - _ZETARIS_CACHE["ts"] < 10.0:
         return not _ZETARIS_CACHE["live"]
-    live = False
-    try:
-        req = Request(BASE + "/api/proxy/health", headers={"Accept": "application/json"})
-        with urlopen(req, timeout=0.8) as resp:
-            live = 200 <= resp.status < 500
-    except HTTPError as e:
-        live = 200 <= e.code < 500
-    except Exception:
-        live = False
+    live, reason = _probe_zetaris_live()
     _ZETARIS_CACHE["ts"] = now
     _ZETARIS_CACHE["live"] = live
+    _ZETARIS_CACHE["reason"] = reason
     return not live
+
+def _with_fallback(live_fn, rehearsal_fn):
+    if use_rehearsal_mode():
+        out = rehearsal_fn()
+        if isinstance(out, dict) and _ZETARIS_CACHE.get("reason") and "fallback_reason" not in out:
+            out["fallback_reason"] = _ZETARIS_CACHE["reason"]
+        return out
+    try:
+        res = live_fn()
+        if isinstance(res, dict) and res.get("ok") is False and DASHBOARD_MODE == "auto":
+            reason = scrub(str(res.get("error") or "Live Zetaris query returned ok=False"))[:200]
+            _ZETARIS_CACHE["ts"] = time.monotonic()
+            _ZETARIS_CACHE["live"] = False
+            _ZETARIS_CACHE["reason"] = reason
+            out = rehearsal_fn()
+            if isinstance(out, dict):
+                out["mode"] = "rehearsal"
+                out["mode_label"] = "REHEARSAL PREVIEW"
+                out["fallback_reason"] = reason
+            return out
+        return res
+    except Exception as e:
+        if DASHBOARD_MODE == "auto":
+            reason = scrub(str(e))[:200]
+            _ZETARIS_CACHE["ts"] = time.monotonic()
+            _ZETARIS_CACHE["live"] = False
+            _ZETARIS_CACHE["reason"] = reason
+            out = rehearsal_fn()
+            if isinstance(out, dict):
+                out["mode"] = "rehearsal"
+                out["mode_label"] = "REHEARSAL PREVIEW"
+                out["fallback_reason"] = reason
+            return out
+        raise
 
 SECRETS = [
     v for k, v in ENV.items()
@@ -937,6 +1006,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         p = u.path
         qs = urllib.parse.parse_qs(u.query)
         try:
+            if p == "/favicon.ico":
+                self.send_response(204)
+                self.end_headers()
+                return
             if p in ("/health", "/api/health"):
                 reh = use_rehearsal_mode()
                 self._send_json(200, {
@@ -954,22 +1027,30 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             if p == "/api/overview":
                 persona = (qs.get("persona") or ["santa"])[0]
-                self._send_json(200, rehearsal_data.build_rehearsal_overview(persona, PERSONAS) if use_rehearsal_mode() else build_overview(persona))
+                self._send_json(200, _with_fallback(
+                    lambda: build_overview(persona),
+                    lambda: rehearsal_data.build_rehearsal_overview(persona, PERSONAS),
+                ))
                 return
             if p == "/api/governance":
                 persona = (qs.get("persona") or ["santa"])[0]
-                self._send_json(200, rehearsal_data.build_rehearsal_governance(persona, PERSONAS) if use_rehearsal_mode() else build_governance(persona))
+                self._send_json(200, _with_fallback(
+                    lambda: build_governance(persona),
+                    lambda: rehearsal_data.build_rehearsal_governance(persona, PERSONAS),
+                ))
                 return
             if p == "/api/audit":
-                self._send_json(200, rehearsal_data.build_rehearsal_audit() if use_rehearsal_mode() else fetch_audit_logs())
+                self._send_json(200, _with_fallback(
+                    fetch_audit_logs,
+                    rehearsal_data.build_rehearsal_audit,
+                ))
                 return
             if p == "/api/provenance":
-                if use_rehearsal_mode():
-                    self._send_json(200, rehearsal_data.build_rehearsal_provenance())
-                    return
-                with _PROV_LOCK:
-                    items = list(_PROVENANCE)
-                self._send_json(200, {"ok": True, "mode": "live", "queries": items})
+                def _live_prov():
+                    with _PROV_LOCK:
+                        items = list(_PROVENANCE)
+                    return {"ok": True, "mode": "live", "queries": items}
+                self._send_json(200, _with_fallback(_live_prov, rehearsal_data.build_rehearsal_provenance))
                 return
 
             rel = "index.html" if p in ("/", "") else p.lstrip("/")
@@ -987,13 +1068,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
         body = self._read_json()
         try:
             if p == "/api/governance/test-raw":
-                self._send_json(200, rehearsal_data.build_rehearsal_test_raw(body.get("persona") or "santa", PERSONAS) if use_rehearsal_mode() else test_raw_table(body.get("persona") or "santa"))
+                persona = body.get("persona") or "santa"
+                self._send_json(200, _with_fallback(
+                    lambda: test_raw_table(persona),
+                    lambda: rehearsal_data.build_rehearsal_test_raw(persona, PERSONAS),
+                ))
                 return
             if p == "/api/blizzard/fire":
-                self._send_json(200, rehearsal_data.fire_rehearsal_blizzard() if use_rehearsal_mode() else fire_live_blizzard())
+                self._send_json(200, _with_fallback(
+                    fire_live_blizzard,
+                    rehearsal_data.fire_rehearsal_blizzard,
+                ))
                 return
             if p == "/api/elves/ask":
-                self._send_json(200, rehearsal_data.build_rehearsal_elf_reply(body.get("elf") or "marcus", body.get("question_id"), body.get("question") or "", ELF_CATALOG) if use_rehearsal_mode() else ask_elf(body.get("elf") or "marcus", body.get("question_id"), body.get("question") or ""))
+                elf = body.get("elf") or "marcus"
+                qid = body.get("question_id")
+                qtxt = body.get("question") or ""
+                self._send_json(200, _with_fallback(
+                    lambda: ask_elf(elf, qid, qtxt),
+                    lambda: rehearsal_data.build_rehearsal_elf_reply(elf, qid, qtxt, ELF_CATALOG),
+                ))
                 return
             self._send_json(404, {"ok": False, "error": "Unknown API endpoint"})
         except Exception as e:

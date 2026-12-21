@@ -652,7 +652,7 @@ export function mountCesiumEarth(el, options = {}) {
   // Layer 0: Guaranteed offline-safe Earth base (Observatory cobalt-and-gold or twilight city-lights)
   let baseReady = false;
   let cycloneReady = false;
-  const baseTexUrl = (observatoryGold || polarV3 || !opts.useTwilightFallback) ? './public/earth/observatory_gold_polar_v3.webp' : './public/earth/twilight.webp';
+  const baseTexUrl = (observatoryGold || polarV3 || !(typeof options !== 'undefined' && options && options.useTwilightFallback)) ? './public/earth/observatory_gold_polar_v3.webp' : './public/earth/twilight.webp';
   Cesium.SingleTileImageryProvider.fromUrl(baseTexUrl, {
     rectangle: Cesium.Rectangle.MAX_VALUE,
   }).then((provider) => {

@@ -31,7 +31,7 @@ REPO_ROOT = HERE.parent.parent
 
 def load_env_file() -> Dict[str, str]:
     out: Dict[str, str] = {}
-    env_file = Path(os.environ.get("NP_ENV_FILE") or (REPO_ROOT / ".env"))
+    env_file = Path(os.environ.get("NP_ENV_FILE") or (REPO_ROOT / "stack" / ".env" if (REPO_ROOT / "stack" / ".env").is_file() else REPO_ROOT / ".env"))
     if env_file.is_file():
         for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
             s = line.strip()
@@ -72,10 +72,10 @@ def _probe_json(url: str, timeout: float = 1.2) -> Dict[str, Any]:
 
 
 def _probe_zetaris(base_url: str) -> Dict[str, Any]:
-    # Try Zetaris web/proxy root or health endpoint with short timeout
+    # Require a healthy 2xx/3xx response (never treat an unrelated 404 listener as live Zetaris)
     for path in ("/api/proxy/health", "/health", "/"):
         r = _probe_json(f"{base_url}{path}", timeout=1.0)
-        if r["reachable"] and 200 <= r["http"] < 500:
+        if r["reachable"] and 200 <= r["http"] < 400:
             return {"status": "live", "label": "LIVE ZETARIS", "url": base_url, "http": r["http"]}
     return {"status": "offline", "label": "REHEARSAL PREVIEW", "url": base_url, "http": 0}
 
@@ -143,7 +143,7 @@ SQL_EXAMPLES: List[Dict[str, str]] = [
     {
         "id": "command_summary",
         "title": "1. Regional Command Readiness (Unified Semantic Layer View)",
-        "engine": "Query Director -> Routed to best, most cost-efficient engine (Spark / Presto)",
+        "engine": "Query Director -> Routed to best, most cost-efficient engine (Spark + source pushdown)",
         "sources": "PostgreSQL (Workshop ERP) + MySQL (Post Offices) + S3/RustFS Parquet (Naughty/Nice)",
         "description": "Queries all 12 global Christmas Eve regions in place with zero ETL pipelines.",
         "sql": """SELECT

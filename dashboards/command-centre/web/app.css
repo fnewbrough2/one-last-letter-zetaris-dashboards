@@ -117,7 +117,7 @@ html, body {
 .btn-audit { background: rgba(15, 26, 56, 0.95); color: var(--teal); border-color: rgba(56, 189, 248, 0.35); }
 
 /* --- Main Layout --- */
-.main { padding: 14px 20px 24px; max-width: 1920px; margin: 0 auto; }
+.main { padding: 14px 20px 24px; max-width: 1600px; width: 100%; box-sizing: border-box; margin: 0 auto; }
 
 .scope-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -343,3 +343,16 @@ table.data-table tr:hover td { background: rgba(64, 82, 242, 0.08); }
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55); display: none;
 }
 .toast.show { display: block; }
+
+/* Responsive auto-fit rules */
+html, body { width: 100%; max-width: 100vw; overflow-x: hidden; }
+.topbar { flex-wrap: wrap; gap: 10px; }
+@media (max-width: 1200px) {
+  .grid-main, .grid-2, .grid-3, .kpi-grid, .kpi-strip { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; }
+  .globe-wrap { height: clamp(320px, 44vh, 460px); }
+}
+@media (max-width: 860px) {
+  .main { padding: 10px 12px 20px; }
+  .grid-main, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+  .topbar { padding: 10px 12px; }
+}

@@ -275,33 +275,62 @@ def compute_nice_naughty_summary(
 
 # 12-month aggregate Nice vs. Naughty children trend (millions; every checkpoint sums to 2,100M = 2.10B)
 # Aggregate counts ONLY — zero household PII.
-NICE_NAUGHTY_TREND_POINTS: List[Dict[str, Any]] = [
-    {"month": "Jan", "nice_m": 1620, "naughty_m": 480},
-    {"month": "Feb", "nice_m": 1640, "naughty_m": 460},
-    {"month": "Mar", "nice_m": 1665, "naughty_m": 435},
-    {"month": "Apr", "nice_m": 1690, "naughty_m": 410},
-    {"month": "May", "nice_m": 1720, "naughty_m": 380},
-    {"month": "Jun", "nice_m": 1750, "naughty_m": 350},
-    {"month": "Jul", "nice_m": 1775, "naughty_m": 325},
-    {"month": "Aug", "nice_m": 1805, "naughty_m": 295},
-    {"month": "Sep", "nice_m": 1845, "naughty_m": 255},
-    {"month": "Oct", "nice_m": 1890, "naughty_m": 210},
-    {"month": "Nov", "nice_m": 1940, "naughty_m": 160},
-    {"month": "Dec", "nice_m": 1980, "naughty_m": 120},
-]
+# 24-day December 1–24 daily Naughty vs. Nice trend (global & North Atlantic sector)
+def _build_dec_series(total_households: int, start_nice_pct: float, end_nice_pct: float) -> List[Dict[str, Any]]:
+    # Smooth realistic Christmas Eve climb with gentle daily variance
+    offsets = [
+        0.00, 0.08, 0.14, 0.22, 0.35, 0.44, 0.56, 0.68,
+        0.82, 0.96, 1.08, 1.24, 1.38, 1.54, 1.70, 1.84,
+        2.02, 2.18, 2.34, 2.48, 2.58, 2.66, 2.74, 2.80,
+    ]
+    span = max(0.01, end_nice_pct - start_nice_pct)
+    scale = span / 2.80
+    pts: List[Dict[str, Any]] = []
+    for day in range(1, 25):
+        nice_pct = round(start_nice_pct + offsets[day - 1] * scale, 1)
+        naughty_pct = round(100.0 - nice_pct, 1)
+        nice_count = int(round(total_households * (nice_pct / 100.0)))
+        naughty_count = total_households - nice_count
+        pts.append({
+            "day": day,
+            "date": f"Dec {day:02d}",
+            "month": f"Dec {day}",
+            "nice_pct": nice_pct,
+            "naughty_pct": naughty_pct,
+            "nice_count": nice_count,
+            "naughty_count": naughty_count,
+            "nice_m": round(nice_count / 1000.0, 2),
+            "naughty_m": round(naughty_count / 1000.0, 2),
+        })
+    return pts
+
+
+GLOBAL_DEC_TREND_POINTS: List[Dict[str, Any]] = _build_dec_series(250000, 91.4, 94.2)
+NORTH_ATLANTIC_DEC_TREND_POINTS: List[Dict[str, Any]] = _build_dec_series(25000, 92.8, 95.4)
 
 
 def build_nice_naughty_trend(role: str) -> Dict[str, Any]:
-    """Return 12-month aggregate Nice vs. Naughty children checkpoints (zero household PII)."""
+    """Return persona-aware Dec 1–24 daily Nice vs. Naughty trend (zero household PII)."""
+    is_nav = role == "nav_elf"
+    is_mrs = role == "mrs_claus"
+    points = NORTH_ATLANTIC_DEC_TREND_POINTS if is_nav else GLOBAL_DEC_TREND_POINTS
+    scope = "NORTH_ATLANTIC (25,000 Households)" if is_nav else "GLOBAL · All 12 Regions (250,000 Households)"
+    badge = (
+        "AGGREGATE TREND · ZERO HOUSEHOLD PII"
+        if is_nav
+        else ("AGGREGATE TREND · PII MASKED BELOW" if is_mrs else "FULL CLEARANCE · 12 REGIONS UNMASKED")
+    )
     return {
-        "title": "Naughty vs. Nice Children · 12-Month Trend",
-        "subtitle": "Global Aggregate Checkpoints · 2.10B Registered Recipients",
-        "badge": "AGGREGATE TREND · ZERO HOUSEHOLD PII",
-        "nav_policy_pill": "ZERO TRUST POLICY · ROW-LEVEL SPLIT WITHHELD FOR NAV ROLE",
+        "title": "Naughty & Nice Daily Trend · Dec 1 – Dec 24",
+        "subtitle": f"{scope} · Queried in Place via Unified Semantic Layer",
+        "scope": "NORTH_ATLANTIC" if is_nav else "GLOBAL",
+        "row_filter_active": is_nav,
+        "badge": badge,
+        "nav_policy_pill": "ROW FILTER ACTIVE: NORTH_ATLANTIC · PII MASKED & 3 COLS HIDDEN",
         "row_level_split_withheld": role != "santa",
-        "total_registered_m": 2100,
-        "unit": "millions_children",
-        "points": [dict(pt) for pt in NICE_NAUGHTY_TREND_POINTS],
+        "total_households": 25000 if is_nav else 250000,
+        "unit": "pct",
+        "points": points,
     }
 
 
@@ -563,6 +592,7 @@ class LedgerSessionManager:
                 "raw_probe": raw_probe,
                 "nice_naughty": nice_summary,
             "nice_naughty_trend": build_nice_naughty_trend(norm_role),
+                "naughty_nice_trend": build_nice_naughty_trend(norm_role),
                 "audit": {
                     "ok": True,
                     "source": "rehearsal",
@@ -626,6 +656,8 @@ class LedgerSessionManager:
                 "nice_naughty": compute_nice_naughty_summary(
                     [], role=norm_role, policy_permitted=False, as_of=now_iso
                 ),
+                "nice_naughty_trend": build_nice_naughty_trend(norm_role),
+                "naughty_nice_trend": build_nice_naughty_trend(norm_role),
                 "audit": r_a,
                 "sql": {"manifest": sql_sample, "groups": sql_groups, "raw_probe": sql_raw},
                 "latency_ms": r_s["latency_ms"],
@@ -711,6 +743,7 @@ class LedgerSessionManager:
             "raw_probe": raw_probe,
             "nice_naughty": nice_summary,
                 "nice_naughty_trend": build_nice_naughty_trend(norm_role),
+                "naughty_nice_trend": build_nice_naughty_trend(norm_role),
             "audit": {**r_a, "source": "live"},
             "sql": {"manifest": sql_sample, "groups": sql_groups, "raw_probe": sql_raw},
             "latency_ms": r_s["latency_ms"],

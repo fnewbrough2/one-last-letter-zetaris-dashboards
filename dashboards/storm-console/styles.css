@@ -1,5 +1,5 @@
 /* North Pole Observatory · Antique-Brass Flight-Deck Binnacle
- * 1920x1080 Cinema Prop & Live Kafka Telemetry Console
+ * Responsive Observatory & Live Kafka Telemetry Console
  */
 :root {
   --obs-sky-top: #040c21;
@@ -39,20 +39,19 @@
 }
 
 html, body {
-  width: 1920px;
-  height: 1080px;
-  overflow: hidden;
-  background: var(--obs-sky-top);
-  color: var(--ivory-text);
-  font-family: "Inter", "Segoe UI", "DejaVu Sans", system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: geometricPrecision;
+  width: 100%;
+  min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .stage {
   position: relative;
-  width: 1920px;
-  height: 1080px;
+  width: 100%;
+  min-height: 100vh; height: auto;
   overflow: hidden;
   background:
     radial-gradient(ellipse 920px 540px at 50% 56%, rgba(247, 193, 122, 0.11) 0%, rgba(16, 24, 48, 0.04) 55%, transparent 100%),
@@ -65,8 +64,8 @@ html, body {
 #ambient-canvas {
   position: absolute;
   inset: 0;
-  width: 1920px;
-  height: 1080px;
+  width: 100%;
+  min-height: 100vh; height: auto;
   pointer-events: none;
   z-index: 1;
 }
@@ -88,8 +87,8 @@ html, body {
   position: absolute;
   left: 26px;
   top: 20px;
-  width: 1868px;
-  height: 1040px;
+  width: calc(100% - 28px); max-width: 1572px; left: 14px; right: 14px; position: relative; margin: 12px auto;
+  height: auto; min-height: calc(100vh - 24px);
   z-index: 3;
   border-radius: 22px;
   background:
@@ -264,7 +263,7 @@ html, body {
     inset 0 0 24px rgba(0, 0, 0, 0.65),
     0 6px 20px rgba(0, 0, 0, 0.45);
   display: grid;
-  grid-template-columns: 332px 118px 1fr 118px 368px;
+  grid-template-columns: minmax(170px, 1fr) minmax(36px, 72px) minmax(240px, 1.8fr) minmax(36px, 72px) minmax(170px, 1fr);
   align-items: center;
   padding: 0 12px;
   overflow: hidden;
@@ -403,16 +402,14 @@ html, body {
 
 /* Optical Glass Tube Bridges between Conduit Nodes */
 .optical-tube-wrap {
-  width: 118px;
-  height: 44px;
+  width: 100%; max-width: 80px; height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .optical-tube-canvas {
-  width: 118px;
-  height: 44px;
+  width: 100%; max-width: 80px; height: 38px;
   display: block;
 }
 
@@ -420,7 +417,7 @@ html, body {
 .deck-main {
   flex: 1;
   display: grid;
-  grid-template-columns: 492px 792px 492px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 18px;
   min-height: 0;
   position: relative;
@@ -436,7 +433,7 @@ html, body {
 /* Left Wing splits into tall Barometer + 2 stacked dials */
 .left-wing-grid {
   display: grid;
-  grid-template-columns: 174px 304px;
+  grid-template-columns: minmax(96px, 0.55fr) minmax(0, 1fr);
   gap: 14px;
   height: 100%;
 }
@@ -604,16 +601,14 @@ html, body {
 
 .hero-canvas-wrap {
   position: relative;
-  width: 636px;
-  height: 636px;
+  width: 100%; max-width: 480px; aspect-ratio: 1 / 1; height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 #hero-compass-canvas {
-  width: 636px;
-  height: 636px;
+  width: 100%; max-width: 480px; aspect-ratio: 1 / 1; height: auto;
   display: block;
 }
 
@@ -793,3 +788,40 @@ html, body {
 .strip-left { color: #9ff0d6; }
 .strip-center { color: #fae0a8; }
 .strip-right { color: #93e9ff; }
+
+/* Responsive auto-fit rules */
+.console-shell, #consoleShell {
+  width: 100% !important;
+  max-width: 1600px !important;
+  min-height: 100vh !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+#ambientCanvas, .ambient-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none;
+}
+.top-strip, .console-header, .topbar { flex-wrap: wrap; gap: 10px; }
+@media (max-width: 1200px) {
+  .console-grid, .main-grid, .telemetry-grid, .bottom-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .console-shell, #consoleShell { padding: 14px 16px !important; }
+}
+@media (max-width: 860px) {
+  .console-shell, #consoleShell { padding: 10px 12px !important; }
+}
+
+/* Fluid canvas & panel auto-fit for 1280px & 1440px */
+.binnacle-frame, .console-frame { box-sizing: border-box !important; overflow: hidden !important; }
+.binnacle-frame canvas, .panel canvas { max-width: 100% !important; height: auto; }
+.panel, .col-left, .col-center, .col-right { min-width: 0 !important; }
+.top-header, .status-pills { flex-wrap: wrap; gap: 6px; }
+@media (max-width: 1360px) {
+  .binnacle-frame { padding: 12px !important; }
+}

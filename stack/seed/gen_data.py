@@ -217,14 +217,28 @@ print(f"global_delivery_sectors.parquet: {len(sectors)} rows, SUM(recipient_coun
 
 # 2. Source 1: Workshop ERP (PostgreSQL 16)
 WORKSHOPS = ["WS-NP01", "WS-NP02", "WS-NP03", "WS-NP04", "WS-NP05"]
-CATEGORIES = ["Plush", "Puzzles", "Bikes", "Books", "Electronics", "Wooden Toys", "Art Kits", "Board Games", "Trains", "Dolls"]
+# Category-specific realistic operational profiles: (sku_share, target_lo, target_hi, stock_lo, stock_hi, demand_weight)
+CATEGORY_PROFILES = {
+    "Plush & Teddy Bears":           (0.16, 1400, 3200, 1.04, 1.24, 1.75),  # High volume classic surplus
+    "Storybooks & Art Sets":         (0.14, 1100, 2700, 1.02, 1.22, 1.45),  # Abundant & ready
+    "Building Blocks & Models":      (0.13,  900, 2200, 0.72, 0.94, 1.42),  # Peak demand expedite
+    "Robotics & STEM Kits":          (0.12,  750, 1900, 0.64, 0.88, 1.32),  # Tight inventory expedite
+    "Board Games & Puzzles":         (0.12,  850, 2100, 0.90, 1.06, 1.12),  # Family favorite on track
+    "Bicycles & Snow Sleds":         (0.10,  550, 1500, 0.74, 0.95, 0.86),  # Seasonal surge watch
+    "Wooden Trains & Heritage Toys": (0.09,  450, 1300, 1.05, 1.26, 0.62),  # Handcrafted steady ready
+    "Musical Instruments":           (0.06,  280,  850, 0.76, 0.96, 0.42),  # Specialty watch
+    "Dolls & Playsets":              (0.08,  650, 1750, 0.94, 1.14, 0.84),  # Steady classic
+}
+CATEGORIES = list(CATEGORY_PROFILES.keys())
 AGE_BANDS = ["0-2", "3-5", "6-8", "9-12", "13+"]
 TOY_ADJ = ["Polar", "Frosty", "Starlight", "Tinsel", "Glacier", "Aurora", "Velvet", "Clockwork", "Cedar", "Snowbell", "Solstice", "Comet"]
-TOY_NOUN = ["Express Train", "Teddy Bear", "Balance Bike", "Logic Cube", "Telescope", "Storybook", "Snowglobe", "Robotics Kit", "Sled", "Craft Box", "Guitar", "Drone"]
+TOY_NOUN = ["Express Train", "Teddy Bear", "Balance Bike", "Logic Cube", "Telescope", "Storybook", "Snowglobe", "Robotics Kit", "Sled", "Craft Box", "Guitar", "Model Kit"]
 
 skus = []
+sku_weights = []
+cat_pool = R.choices(CATEGORIES, weights=[CATEGORY_PROFILES[c][0] for c in CATEGORIES], k=2400)
 for i in range(1, 2401):
-    cat = CATEGORIES[(i - 1) % len(CATEGORIES)]
+    cat = cat_pool[i - 1]
     skus.append((
         f"SKU-{i:06d}",
         f"{TOY_ADJ[i % len(TOY_ADJ)]} {TOY_NOUN[(i // 3) % len(TOY_NOUN)]} #{i % 97 + 1}",
@@ -232,15 +246,18 @@ for i in range(1, 2401):
         AGE_BANDS[i % len(AGE_BANDS)],
         round(R.uniform(0.18, 6.40), 3),
     ))
+    sku_weights.append(CATEGORY_PROFILES[cat][5])
 
 with open(os.path.join(OUT, "toy_inventory.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["sku_id","workshop_id","toy_name","toy_category","age_band","units_on_hand","units_reserved","units_target","unit_weight_kg","reorder_point","last_updated"])
     n_inv = 0
     for sku_id, tname, cat, age, wt in skus:
+        _share, t_lo, t_hi, s_lo, s_hi, _dw = CATEGORY_PROFILES[cat]
+        sku_factor = R.uniform(0.70, 1.35)
         for ws in WORKSHOPS:
-            target = R.randint(400, 2600)
-            on_hand = int(target * R.uniform(0.65, 1.12))
+            target = max(120, int(R.randint(t_lo, t_hi) * sku_factor))
+            on_hand = max(60, int(target * R.uniform(s_lo, s_hi)))
             reserved = min(on_hand, int(on_hand * R.uniform(0.35, 0.85)))
             reorder = int(target * 0.25)
             lu = (dt.datetime(2026, 12, 23, 12, 0, 0) - dt.timedelta(minutes=R.randint(0, 720))).strftime("%Y-%m-%d %H:%M:%S")
@@ -477,6 +494,7 @@ print(f"route_waypoints.parquet: {len(wp_cols['waypoint_id'])} rows (250k PRIMAR
 CHANNELS = ["LETTER", "EMAIL", "APP"]
 WISH_STATUSES = ["FULFILLED", "QUEUED", "MATCHED", "RECEIVED", "UNMATCHED"]
 base_wish_ts = dt.datetime(2026, 12, 1, 0, 0, 0)
+weighted_sku_ids = R.choices([s[0] for s in skus], weights=sku_weights, k=320000)
 with open(os.path.join(OUT, "wish_list_intake.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["wish_id","household_id","hub_id","sku_id","received_ts","channel","quantity","wish_status"])
@@ -484,7 +502,7 @@ with open(os.path.join(OUT, "wish_list_intake.csv"), "w", newline="") as f:
         hh_id, reg = hh_reg_map[(wi - 1) % 250000]
         hlist = hubs_by_reg[reg]
         hub_id = hlist[wi % len(hlist)]
-        sku_id = skus[(wi * 13) % len(skus)][0]
+        sku_id = weighted_sku_ids[wi - 1]
         rts = (base_wish_ts + dt.timedelta(minutes=(wi * 7) % 31680)).strftime("%Y-%m-%d %H:%M:%S")
         ch = CHANNELS[wi % 3] if wi % 5 != 0 else "LETTER"
         qty = 1 if wi % 4 else 2
@@ -498,43 +516,3 @@ with open(os.path.join(OUT, "sleigh_telemetry_baseline.jsonl"), "w") as f:
     for i in range(1, 6001):
         reg, sg, sleigh, rlat, rlon, _tp = REGIONS[i % len(REGIONS)]
         sec = sec_idx_by_reg[reg][i % len(sec_idx_by_reg[reg])]
-        ev = {
-            "event_id": f"TEL-{i:07d}",
-            "sleigh_id": sleigh,
-            "sector_id": sec["sector_id"],
-            "event_ts": (base_tel_ts + dt.timedelta(seconds=i * 2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "lat": round(sec["centroid_lat"] + R.uniform(-0.8, 0.8), 4),
-            "lon": round(sec["centroid_lon"] + R.uniform(-0.8, 0.8), 4),
-            "altitude_m": round(R.uniform(1200.0, 3800.0), 1),
-            "airspeed_kts": round(R.uniform(185.0, 265.0), 1),
-            "payload_kg": round(R.uniform(8500.0, 42000.0), 1),
-            "reindeer_fatigue_pct": round(R.uniform(8.0, 44.0), 1),
-            "chimney_stops_done": R.randint(120, 4800),
-            "synthetic": True,
-        }
-        f.write(json.dumps(ev) + "\n")
-print("sleigh_telemetry_baseline.jsonl: 6000 events")
-
-ALERT_TYPES = ["FOG", "WIND_SHEAR", "ICING", "BLIZZARD"]
-with open(os.path.join(OUT, "weather_alerts_baseline.jsonl"), "w") as f:
-    for i in range(1, 41):
-        reg, sg, _sl, _rlat, _rlon, _tp = REGIONS[i % len(REGIONS)]
-        sec = sec_idx_by_reg[reg][i % len(sec_idx_by_reg[reg])]
-        # Keep baseline alerts mild (severity 1-3, reroute_required=False) so the live blizzard batch stands out!
-        atype = ALERT_TYPES[i % 3]
-        sev = R.randint(1, 3)
-        ev = {
-            "alert_id": f"WX-BASE-{i:04d}",
-            "sector_id": sec["sector_id"],
-            "sector_group": sg,
-            "event_ts": (base_tel_ts + dt.timedelta(minutes=i * 3)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "alert_type": atype,
-            "severity": sev,
-            "wind_kts": round(R.uniform(15.0, 38.0), 1),
-            "visibility_m": round(R.uniform(1200.0, 4500.0), 0),
-            "reroute_required": False,
-            "synthetic": True,
-        }
-        f.write(json.dumps(ev) + "\n")
-print("weather_alerts_baseline.jsonl: 40 alerts")
-print("Done! All synthetic North Pole seed files generated.")

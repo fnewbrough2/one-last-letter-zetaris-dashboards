@@ -319,16 +319,19 @@
     }
     if (!charts.workshop) { box.innerHTML = ''; charts.workshop = echarts.init(box); }
     const rows = (w.rows || []).slice().reverse();
+    const maxWish = Math.max(1, ...rows.map(r => Number(r.wish_qty || r.wish_demand || 0)));
+    const maxStock = Math.max(1, ...rows.map(r => Number(r.units_on_hand || 0)));
+    const scaleStock = maxStock > maxWish * 6 ? 10 : 1;
     charts.workshop.setOption({
       backgroundColor: 'transparent',
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#0B1228', borderColor: '#4052F2', textStyle: { color: '#F1F5F9', fontSize: 11 } },
       legend: { top: 0, right: 0, textStyle: { color: '#94A3B8', fontSize: 10.5 } },
-      grid: { top: 26, left: 96, right: 20, bottom: 24 },
+      grid: { top: 28, left: 158, right: 20, bottom: 24, containLabel: false },
       xAxis: { type: 'value', axisLabel: { color: '#94A3B8', fontSize: 10, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(99,132,214,0.12)' } } },
-      yAxis: { type: 'category', data: rows.map(r => r.category), axisLabel: { color: '#E2E8F0', fontSize: 11 }, axisLine: { lineStyle: { color: '#1E3366' } } },
+      yAxis: { type: 'category', data: rows.map(r => r.category || r.toy_category), axisLabel: { color: '#E2E8F0', fontSize: 10.5, width: 148, overflow: 'truncate' }, axisLine: { lineStyle: { color: '#1E3366' } } },
       series: [
-        { name: 'Wish Qty (MySQL)', type: 'bar', barMaxWidth: 10, itemStyle: { color: '#F5C542', borderRadius: [0,4,4,0] }, data: rows.map(r => Number(r.wish_qty || 0)) },
-        { name: 'On Hand / 1k (PG)', type: 'bar', barMaxWidth: 10, itemStyle: { color: '#4052F2', borderRadius: [0,4,4,0] }, data: rows.map(r => Math.round(Number(r.units_on_hand || 0) / 1000)) }
+        { name: 'Wish Demand (MySQL)', type: 'bar', barMaxWidth: 10, itemStyle: { color: '#F5C542', borderRadius: [0,4,4,0] }, data: rows.map(r => Number(r.wish_qty || r.wish_demand || 0)) },
+        { name: scaleStock > 1 ? 'Stock On Hand / 10 (PG)' : 'Stock On Hand (PG)', type: 'bar', barMaxWidth: 10, itemStyle: { color: '#4052F2', borderRadius: [0,4,4,0] }, data: rows.map(r => Math.round(Number(r.units_on_hand || 0) / scaleStock)) }
       ]
     });
   }
@@ -637,7 +640,13 @@
       await runElfQuestion('marcus', 'marcus_policy', '');
     };
 
-    window.addEventListener('resize', () => Object.values(charts).forEach(c => c && c.resize && c.resize()));
+    function resizeAllCharts() { Object.values(charts).forEach(c => c && c.resize && c.resize()); }
+  window.addEventListener('resize', resizeAllCharts);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeAllCharts());
+    const mainEl = document.querySelector('.main');
+    if (mainEl) ro.observe(mainEl);
+  }
 
     const health = await apiGet('/api/health');
     if (health && health.master_url && document.getElementById('npMasterBackLink')) {

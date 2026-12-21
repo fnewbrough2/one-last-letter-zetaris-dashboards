@@ -21,6 +21,7 @@
   }
 
   const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   function fmtNum(n) {
     if (n === null || n === undefined) return "UNKNOWN";
@@ -266,167 +267,195 @@
 
   function renderNiceNaughtyTrend(trend, progress = 1.0, showNavPolicyPill = false, pulsePhase = 0) {
     const svg = $("trendSvg");
+    const tooltip = $("trendTooltip");
+    const wrap = $("trendChartWrap");
     if (!svg || !trend || !Array.isArray(trend.points) || !trend.points.length) return;
 
     const pts = trend.points;
-    const W = 1180;
-    const H = 258;
-    const padL = 72;
-    const padR = 86;
-    const padT = 18;
-    const padB = 34;
+    const n = pts.length;
+    const clampedP = Math.max(0.02, Math.min(1, Number(progress) || 1));
+
+    const W = 1120, H = 248;
+    const padL = 62, padR = 64, padT = 20, padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const yMax = 2100; // 2.10B ceiling for generous headroom above 1.98B
+    const baselineY = padT + plotH;
 
-    const xAt = (idx) => padL + (idx / (pts.length - 1)) * plotW;
-    const yAt = (m) => padT + plotH - (m / yMax) * plotH;
+    const xAt = (i) => padL + (i / Math.max(1, n - 1)) * plotW;
+    const yAtPct = (pct) => padT + (1 - Math.max(0, Math.min(100, pct)) / 100) * plotH;
 
-    const niceCoords = pts.map((p, i) => ({ x: xAt(i), y: yAt(p.nice_m), v: p.nice_m, m: p.month }));
-    const naughtyCoords = pts.map((p, i) => ({ x: xAt(i), y: yAt(p.naughty_m), v: p.naughty_m, m: p.month }));
+    const niceCoords = pts.map((p, i) => ({ x: xAt(i), y: yAtPct(Number(p.nice_pct ?? 92)), p }));
+    const naughtyCoords = pts.map((p, i) => ({ x: xAt(i), y: yAtPct(Number(p.naughty_pct ?? 8)), p }));
 
     const niceLine = catmullRomPath(niceCoords);
     const naughtyLine = catmullRomPath(naughtyCoords);
-    const baselineY = (padT + plotH).toFixed(1);
-    const niceArea = `${niceLine} L ${niceCoords[niceCoords.length - 1].x.toFixed(1)} ${baselineY} L ${niceCoords[0].x.toFixed(1)} ${baselineY} Z`;
-    const naughtyArea = `${naughtyLine} L ${naughtyCoords[naughtyCoords.length - 1].x.toFixed(1)} ${baselineY} L ${naughtyCoords[0].x.toFixed(1)} ${baselineY} Z`;
+    const niceArea = `${niceLine} L ${niceCoords[n - 1].x.toFixed(1)} ${baselineY} L ${niceCoords[0].x.toFixed(1)} ${baselineY} Z`;
+    const naughtyArea = `${naughtyLine} L ${naughtyCoords[n - 1].x.toFixed(1)} ${baselineY} L ${naughtyCoords[0].x.toFixed(1)} ${baselineY} Z`;
 
-    const clampedProg = Math.max(0.05, Math.min(1.0, progress));
-    const u = clampedProg * (pts.length - 1);
+    const u = clampedP * (n - 1);
     const tipNice = evalCatmullRom(niceCoords, u);
     const tipNaughty = evalCatmullRom(naughtyCoords, u);
-    const clipW = Math.max(2, tipNice.x - padL + 2);
+    const revealW = Math.max(0, tipNice.x - padL + 4);
 
-    // Interpolated live headline values
-    const idxLo = Math.min(pts.length - 2, Math.floor(u));
-    const frac = u - idxLo;
-    const curNiceM = pts[idxLo].nice_m + (pts[idxLo + 1].nice_m - pts[idxLo].nice_m) * frac;
-    const curNaughtyM = pts[idxLo].naughty_m + (pts[idxLo + 1].naughty_m - pts[idxLo].naughty_m) * frac;
-    const curTotalM = curNiceM + curNaughtyM;
-    const nicePct = ((curNiceM / curTotalM) * 100).toFixed(1);
-    const naughtyPct = ((curNaughtyM / curTotalM) * 100).toFixed(1);
-    const deltaNice = Math.round(curNiceM - pts[0].nice_m);
-    const deltaNaughty = Math.round(curNaughtyM - pts[0].naughty_m);
-    const curMonthLabel = pts[Math.min(pts.length - 1, Math.round(u))].month.toUpperCase();
+    const lastPt = pts[Math.min(n - 1, Math.round(u))];
+    const firstPt = pts[0];
+    const deltaNicePct = (Number(lastPt.nice_pct) - Number(firstPt.nice_pct)).toFixed(1);
+    const deltaNaughtyPct = (Number(lastPt.naughty_pct) - Number(firstPt.naughty_pct)).toFixed(1);
 
-    if ($("trendNiceVal")) $("trendNiceVal").textContent = fmtChildrenCount(curNiceM);
-    if ($("trendNaughtyVal")) $("trendNaughtyVal").textContent = fmtChildrenCount(curNaughtyM);
-    if ($("trendNiceDelta")) $("trendNiceDelta").textContent = `${nicePct}% · +${deltaNice}M YTD`;
-    if ($("trendNaughtyDelta")) $("trendNaughtyDelta").textContent = `${naughtyPct}% · ${deltaNaughty}M YTD`;
-    if ($("trendCurMonth")) $("trendCurMonth").textContent = curMonthLabel;
+    if ($("trendTitle") && trend.title) $("trendTitle").textContent = trend.title;
+    if ($("trendSubtitle") && trend.subtitle) $("trendSubtitle").textContent = trend.subtitle.toUpperCase();
+    if ($("trendPiiBadge") && trend.badge) $("trendPiiBadge").textContent = trend.badge;
+    if ($("trendNiceVal")) $("trendNiceVal").textContent = `${Number(lastPt.nice_pct).toFixed(1)}%`;
+    if ($("trendNaughtyVal")) $("trendNaughtyVal").textContent = `${Number(lastPt.naughty_pct).toFixed(1)}%`;
+    if ($("trendNiceDelta")) $("trendNiceDelta").textContent = `${fmtNum(lastPt.nice_count)} · +${deltaNicePct}% Dec`;
+    if ($("trendNaughtyDelta")) $("trendNaughtyDelta").textContent = `${fmtNum(lastPt.naughty_count)} · ${deltaNaughtyPct}% Dec`;
+    if ($("trendCurMonth")) $("trendCurMonth").textContent = String(lastPt.date || "Dec 24").toUpperCase();
 
     const navPill = $("trendNavPolicyPill");
     if (navPill) {
-      navPill.textContent = trend.nav_policy_pill || "ZERO TRUST POLICY · ROW-LEVEL SPLIT WITHHELD FOR NAV ROLE";
-      navPill.classList.toggle("hidden", !showNavPolicyPill);
+      const showNav = Boolean(trend.row_filter_active || showNavPolicyPill);
+      navPill.textContent = trend.row_filter_active
+        ? "ROW FILTER ACTIVE: NORTH_ATLANTIC"
+        : (trend.nav_policy_pill || "ZERO TRUST POLICY · ROW-LEVEL SPLIT WITHHELD");
+      navPill.classList.toggle("hidden", !showNav);
     }
 
-    const haloR = 11 + Math.sin(pulsePhase * Math.PI * 2) * 2.5;
-    const yTicks = [
-      { v: 0, lbl: "0" },
-      { v: 500, lbl: "500M" },
-      { v: 1000, lbl: "1.00B" },
-      { v: 1500, lbl: "1.50B" },
-      { v: 2000, lbl: "2.00B" },
-    ];
-
-    const gridHtml = yTicks.map((tk) => {
-      const yy = yAt(tk.v).toFixed(1);
+    const yTicks = [0, 25, 50, 75, 100];
+    const gridHtml = yTicks.map((val) => {
+      const y = yAtPct(val).toFixed(1);
+      const isBase = val === 0;
       return `
-        <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="rgba(215,173,116,${tk.v === 0 ? "0.34" : "0.14"})" stroke-width="${tk.v === 0 ? "1.3" : "1"}" ${tk.v === 0 ? "" : 'stroke-dasharray="5 6"'} />
-        <text x="${padL - 12}" y="${(Number(yy) + 4.5).toFixed(1)}" text-anchor="end" fill="#D7AD74" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12.5" font-weight="700">${tk.lbl}</text>
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"
+              stroke="${isBase ? "rgba(215,173,116,0.44)" : "rgba(148,163,184,0.16)"}"
+              stroke-width="${isBase ? 1.4 : 1}" ${isBase ? "" : 'stroke-dasharray="4 6"'} />
+        <text x="${padL - 10}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end"
+              fill="#94A3B8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">${val}%</text>
       `;
     }).join("");
 
+    // Show clean x-axis labels every 3 days + Dec 24
     const xTicksHtml = pts.map((p, i) => {
-      const xx = xAt(i).toFixed(1);
-      const isReached = i <= u + 0.05;
+      if (i !== 0 && i !== n - 1 && i % 3 !== 0) return "";
+      const x = xAt(i).toFixed(1);
       return `
-        <line x1="${xx}" y1="${padT + plotH}" x2="${xx}" y2="${padT + plotH + 5}" stroke="rgba(215,173,116,${isReached ? "0.55" : "0.22"})" stroke-width="1.2" />
-        <text x="${xx}" y="${H - 8}" text-anchor="middle" fill="${isReached ? "#F7C17A" : "#64748B"}" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12.5" font-weight="700">${p.month}</text>
+        <line x1="${x}" y1="${padT}" x2="${x}" y2="${baselineY}" stroke="rgba(215,173,116,0.08)" stroke-width="1"/>
+        <text x="${x}" y="${H - 9}" text-anchor="middle" fill="${i === n - 1 ? "#F7C17A" : "#94A3B8"}"
+              font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5" font-weight="${i === n - 1 ? "800" : "600"}">${esc(p.date)}</text>
       `;
     }).join("");
 
-    // Subtle milestone dots on reached months
-    const milestoneDots = pts.map((p, i) => {
-      if (i > u - 0.15) return "";
+    const dotsHtml = pts.map((p, i) => {
       const nx = niceCoords[i].x.toFixed(1), ny = niceCoords[i].y.toFixed(1);
       const ax = naughtyCoords[i].x.toFixed(1), ay = naughtyCoords[i].y.toFixed(1);
       return `
-        <circle cx="${nx}" cy="${ny}" r="3.4" fill="#0B1220" stroke="#38D39F" stroke-width="2"/>
-        <circle cx="${ax}" cy="${ay}" r="3.4" fill="#0B1220" stroke="#E85D5D" stroke-width="2"/>
+        <circle cx="${nx}" cy="${ny}" r="3.1" fill="#F7C17A" stroke="#0B1220" stroke-width="1.3"/>
+        <circle cx="${ax}" cy="${ay}" r="3.1" fill="#FF5C4D" stroke="#0B1220" stroke-width="1.3"/>
       `;
     }).join("");
 
-    // Position floating tip value pills cleanly to the right of the tip
-    const tagX = Math.min(W - padR + 10, tipNice.x + 14).toFixed(1);
-    const niceTagY = Math.max(padT + 14, tipNice.y - 10).toFixed(1);
-    const naughtyTagY = Math.min(padT + plotH - 8, tipNaughty.y + 14).toFixed(1);
+    // Interactive invisible hover hitbands per day
+    const stepW = plotW / Math.max(1, n - 1);
+    const hitBandsHtml = pts.map((p, i) => {
+      const cx = xAt(i);
+      const x0 = Math.max(padL, cx - stepW / 2).toFixed(1);
+      const w = Math.min(stepW, W - padR - Number(x0)).toFixed(1);
+      return `<rect class="trend-hit" data-idx="${i}" x="${x0}" y="${padT}" width="${w}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`;
+    }).join("");
+
+    const haloR = 9 + Math.sin(pulsePhase) * 2.5;
+    const tagX = Math.min(W - padR + 8, tipNice.x + 10).toFixed(1);
 
     svg.innerHTML = `
       <defs>
         <linearGradient id="niceAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#38D39F" stop-opacity="0.34"/>
-          <stop offset="65%" stop-color="#38D39F" stop-opacity="0.09"/>
-          <stop offset="100%" stop-color="#38D39F" stop-opacity="0.0"/>
+          <stop offset="0%" stop-color="#F7C17A" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="#38D39F" stop-opacity="0.02"/>
         </linearGradient>
         <linearGradient id="naughtyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#E85D5D" stop-opacity="0.32"/>
-          <stop offset="70%" stop-color="#F28C52" stop-opacity="0.08"/>
-          <stop offset="100%" stop-color="#E85D5D" stop-opacity="0.0"/>
+          <stop offset="0%" stop-color="#FF5C4D" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#FF5C4D" stop-opacity="0.02"/>
         </linearGradient>
         <linearGradient id="niceStrokeGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#2BB888"/>
-          <stop offset="70%" stop-color="#38D39F"/>
+          <stop offset="0%" stop-color="#38D39F"/>
+          <stop offset="55%" stop-color="#72E6FF"/>
           <stop offset="100%" stop-color="#F7C17A"/>
         </linearGradient>
         <linearGradient id="naughtyStrokeGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#E85D5D"/>
+          <stop offset="0%" stop-color="#FF5C4D"/>
           <stop offset="100%" stop-color="#F28C52"/>
         </linearGradient>
-        <filter id="lineGlow" x="-10%" y="-20%" width="120%" height="140%">
-          <feGaussianBlur stdDeviation="3" result="blur"/>
+        <filter id="lineGlow" x="-8%" y="-20%" width="116%" height="140%">
+          <feGaussianBlur stdDeviation="2.4" result="blur"/>
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
         <clipPath id="trendRevealClip">
-          <rect x="${padL - 4}" y="0" width="${(clipW + 4).toFixed(1)}" height="${H}"/>
+          <rect x="${padL}" y="${padT - 12}" width="${revealW.toFixed(1)}" height="${plotH + 24}"/>
         </clipPath>
       </defs>
 
+      <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="8" fill="rgba(5,12,28,0.62)" stroke="rgba(215,173,116,0.16)"/>
       ${gridHtml}
       ${xTicksHtml}
 
-      <!-- Leading edge tracking hairline -->
-      <line x1="${tipNice.x.toFixed(1)}" y1="${padT}" x2="${tipNice.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(247,193,122,0.34)" stroke-width="1.2" stroke-dasharray="3 4"/>
-
-      <!-- Clipped progressive areas & dual smooth lines -->
       <g clip-path="url(#trendRevealClip)">
         <path d="${niceArea}" fill="url(#niceAreaGrad)"/>
         <path d="${naughtyArea}" fill="url(#naughtyAreaGrad)"/>
-        <path d="${niceLine}" fill="none" stroke="url(#niceStrokeGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
-        <path d="${naughtyLine}" fill="none" stroke="url(#naughtyStrokeGrad)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
-        ${milestoneDots}
+        <path d="${niceLine}" fill="none" stroke="url(#niceStrokeGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
+        <path d="${naughtyLine}" fill="none" stroke="url(#naughtyStrokeGrad)" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
+        ${dotsHtml}
       </g>
 
-      <!-- Glowing live-tip dots -->
-      <circle cx="${tipNice.x.toFixed(1)}" cy="${tipNice.y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="rgba(56,211,159,0.22)"/>
-      <circle cx="${tipNice.x.toFixed(1)}" cy="${tipNice.y.toFixed(1)}" r="6" fill="#38D39F" stroke="#F7C17A" stroke-width="2.2"/>
-      <circle cx="${tipNice.x.toFixed(1)}" cy="${tipNice.y.toFixed(1)}" r="2.2" fill="#FFFFFF"/>
+      <line id="trendHoverRule" x1="${tipNice.x.toFixed(1)}" y1="${padT}" x2="${tipNice.x.toFixed(1)}" y2="${baselineY}" stroke="rgba(247,193,122,0.45)" stroke-width="1.2" stroke-dasharray="3 4" style="opacity:0.45;"/>
 
-      <circle cx="${tipNaughty.x.toFixed(1)}" cy="${tipNaughty.y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="rgba(232,93,93,0.22)"/>
-      <circle cx="${tipNaughty.x.toFixed(1)}" cy="${tipNaughty.y.toFixed(1)}" r="6" fill="#E85D5D" stroke="#F28C52" stroke-width="2.2"/>
-      <circle cx="${tipNaughty.x.toFixed(1)}" cy="${tipNaughty.y.toFixed(1)}" r="2.2" fill="#FFFFFF"/>
+      <circle cx="${tipNice.x.toFixed(1)}" cy="${tipNice.y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="rgba(247,193,122,0.22)"/>
+      <circle cx="${tipNice.x.toFixed(1)}" cy="${tipNice.y.toFixed(1)}" r="5.5" fill="#F7C17A" stroke="#38D39F" stroke-width="2"/>
+      <circle cx="${tipNaughty.x.toFixed(1)}" cy="${tipNaughty.y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="rgba(255,92,77,0.22)"/>
+      <circle cx="${tipNaughty.x.toFixed(1)}" cy="${tipNaughty.y.toFixed(1)}" r="5.5" fill="#FF5C4D" stroke="#F28C52" stroke-width="2"/>
 
-      <!-- Crisp floating live-tip value tags -->
-      <g transform="translate(${tagX}, ${niceTagY})">
-        <rect x="-4" y="-13" width="66" height="22" rx="6" fill="rgba(11,18,32,0.92)" stroke="#38D39F" stroke-width="1.3"/>
-        <text x="29" y="2.5" text-anchor="middle" fill="#7CF0C7" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12.5" font-weight="800">${fmtChildrenCount(curNiceM)}</text>
+      <g transform="translate(${tagX}, ${Math.max(padT + 12, tipNice.y).toFixed(1)})">
+        <rect x="-2" y="-11" width="52" height="20" rx="5" fill="#0B162C" stroke="rgba(247,193,122,0.75)"/>
+        <text x="24" y="3" text-anchor="middle" fill="#F7C17A" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="800">${Number(lastPt.nice_pct).toFixed(1)}%</text>
       </g>
-      <g transform="translate(${tagX}, ${naughtyTagY})">
-        <rect x="-4" y="-13" width="66" height="22" rx="6" fill="rgba(11,18,32,0.92)" stroke="#E85D5D" stroke-width="1.3"/>
-        <text x="29" y="2.5" text-anchor="middle" fill="#FFA899" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12.5" font-weight="800">${fmtChildrenCount(curNaughtyM)}</text>
+      <g transform="translate(${tagX}, ${Math.min(baselineY - 10, tipNaughty.y).toFixed(1)})">
+        <rect x="-2" y="-11" width="52" height="20" rx="5" fill="#1F0E16" stroke="rgba(255,92,77,0.75)"/>
+        <text x="24" y="3" text-anchor="middle" fill="#FFA899" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="800">${Number(lastPt.naughty_pct).toFixed(1)}%</text>
       </g>
+
+      ${hitBandsHtml}
     `;
+
+    // Wire interactive hover tooltips
+    if (tooltip && wrap) {
+      svg.querySelectorAll(".trend-hit").forEach((rect) => {
+        rect.addEventListener("mouseenter", (ev) => {
+          const idx = Number(rect.getAttribute("data-idx") || 0);
+          const pt = pts[idx];
+          if (!pt) return;
+          const rule = svg.querySelector("#trendHoverRule");
+          if (rule) {
+            const x = xAt(idx).toFixed(1);
+            rule.setAttribute("x1", x);
+            rule.setAttribute("x2", x);
+            rule.style.opacity = "0.95";
+          }
+          tooltip.innerHTML = `
+            <div class="tt-date">${esc(pt.date)}, 2026 · ${esc(trend.scope || "GLOBAL")}</div>
+            <div class="tt-row"><span class="tt-dot nice"></span>Nice List: <strong>${Number(pt.nice_pct).toFixed(1)}%</strong> (${fmtNum(pt.nice_count)})</div>
+            <div class="tt-row"><span class="tt-dot naughty"></span>Naughty / Review: <strong>${Number(pt.naughty_pct).toFixed(1)}%</strong> (${fmtNum(pt.naughty_count)})</div>
+          `;
+          const box = wrap.getBoundingClientRect();
+          const leftPct = Math.max(8, Math.min(76, ((idx / Math.max(1, n - 1)) * 84) + 6));
+          tooltip.style.left = leftPct + "%";
+          tooltip.style.top = "10px";
+          tooltip.classList.remove("hidden");
+        });
+      });
+      svg.addEventListener("mouseleave", () => {
+        tooltip.classList.add("hidden");
+        const rule = svg.querySelector("#trendHoverRule");
+        if (rule) rule.style.opacity = "0.45";
+      });
+    }
   }
 
   function renderLedger(data, overrideRowCount = null, trendOpts = null) {
@@ -559,8 +588,9 @@
       ? trendOpts.showNavPolicyPill
       : roleId === "nav_elf";
     const tPulse = trendOpts && typeof trendOpts.pulsePhase === "number" ? trendOpts.pulsePhase : 0;
-    if (data.nice_naughty_trend) {
-      renderNiceNaughtyTrend(data.nice_naughty_trend, tProg, tPill, tPulse);
+    const trendObj = data.naughty_nice_trend || data.nice_naughty_trend;
+    if (trendObj) {
+      renderNiceNaughtyTrend(trendObj, tProg, tPill, tPulse);
     }
   }
 

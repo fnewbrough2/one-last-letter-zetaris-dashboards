@@ -22,7 +22,7 @@ To query live PostgreSQL, MySQL, S3/RustFS Parquet, and Apache Kafka containers 
 | Resource | Recommended Minimum | Why |
 |---|---|---|
 | **Docker** | Docker Desktop 4.x or Docker Engine 25+ with Compose v2 | Runs Zetaris plus the 5 local synthetic data-source containers |
-| **RAM** | **8 GB** allocated to Docker (12–16 GB ideal) | Spark / Presto query execution plus source containers |
+| **RAM** | **8 GB** allocated to Docker (12–16 GB ideal) | Apache Spark query execution plus source containers |
 | **CPU** | **4 vCPUs** allocated to Docker | Smooth concurrent multi-source query pushdown |
 | **Disk Space** | **15 GB** free | Container images and synthetic Parquet / database volumes |
 
